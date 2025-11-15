@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>力本服务商 - 完整功能演示</title>
+    <script src="https://cdn.tailwindcss.com" onerror="window.__resErr=(window.__resErr||[]).concat('tailwind')"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" onerror="window.__resErr=(window.__resErr||[]).concat('anime')"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" onerror="window.__resErr=(window.__resErr||[]).concat('fontawesome')">
+    <style>
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .tab-button {
+            transition: all 0.3s ease;
+        }
+        .tab-button.active {
+            background-color: #3B82F6;
+            color: white;
+        }
+        .tab-button:not(.active) {
+            background-color: #F3F4F6;
+            color: #6B7280;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: white;
+            margin: auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 420px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .subpage{position:fixed;inset:0;background:#fff;z-index:60;overflow-y:auto;display:none}
+        .sub-header{position:sticky;top:0;background:#fff;border-bottom:1px solid #E9ECEF;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+        .sub-title{font-weight:700}
+        .sub-back{display:flex;align-items:center;gap:8px;color:#111;cursor:pointer}
+        .sub-back i{color:#6b7280}
+        .waterfall{column-count:2;column-gap:12px}
+        .wf-card{break-inside:avoid;margin-bottom:12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:8px}
+        .pl-head{position:sticky;top:0;background:#fff;z-index:20;border-bottom:1px solid #e5e7eb;padding-bottom:8px}
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- 顶部导航 -->
+    <div class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-md mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <h1 class="text-lg font-bold text-gray-800">力本服务商</h1>
+                <div class="flex items-center space-x-4">
+                    <button onclick="showNotifications()" class="text-gray-600 hover:text-blue-600 relative">
+                        <i class="fas fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">5</span>
+                    </button>
+                    <button onclick="showSettings()" class="text-gray-600 hover:text-blue-600">
+                        <i class="fas fa-cog text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主要内容区域 -->
+    <div class="max-w-md mx-auto bg-white min-h-screen">
+        <!-- 用户信息卡片 -->
+        <div class="bg-gradient-to-r from-blue-500 to-blue-600 p-6 text-white">
+            <div class="flex items-center space-x-4 mb-4">
+                <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                    <i class="fas fa-store text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-xl font-bold">湖南农资有限公司</h2>
+                    <p class="text-blue-100 text-sm">认证服务商 · 金牌商家</p>
+                </div>
+            </div>
+            <div class="grid grid-cols-3 gap-4 text-center">
+                <div onclick="openBOrdersDetail()" class="cursor-pointer">
+                    <div class="text-2xl font-bold">1,234</div>
+                    <div class="text-blue-100 text-xs">本月订单</div>
+                </div>
+                <div onclick="openBIncomeDetail()" class="cursor-pointer">
+                    <div class="text-2xl font-bold">¥45.6万</div>
+                    <div class="text-blue-100 text-xs">本月收入</div>
+                </div>
+                <div onclick="openBRatingDetail()" class="cursor-pointer">
+                    <div class="text-2xl font-bold">4.9</div>
+                    <div class="text-blue-100 text-xs">服务评分</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能标签页 -->
+        <div class="p-4">
+            <div class="flex space-x-2 mb-4 bg-gray-100 rounded-lg p-1">
+                <button onclick="switchTab('orders')" class="tab-button active flex-1 py-2 px-3 rounded-md text-sm font-medium" id="ordersBtn">
+                    订单管理
+                </button>
+                <button onclick="switchTab('products')" class="tab-button flex-1 py-2 px-3 rounded-md text-sm font-medium" id="productsBtn">
+                    商品管理
+                </button>
+                <button onclick="switchTab('finance')" class="tab-button flex-1 py-2 px-3 rounded-md text-sm font-medium" id="financeBtn">
+                    财务中心
+                </button>
+                <button onclick="switchTab('profile')" class="tab-button flex-1 py-2 px-3 rounded-md text-sm font-medium" id="profileBtn">
+                    个人中心
+                </button>
+            </div>
+
+            <!-- 订单管理标签页 -->
+            <div id="ordersTab" class="tab-content active">
+                <div class="space-y-4">
+                    <!-- 今日待处理 -->
+                    <div class="bg-orange-50 rounded-lg p-4 border border-orange-200">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-medium text-orange-800">今日待处理</h3>
+                            <span class="bg-orange-600 text-white text-xs px-2 py-1 rounded-full">12</span>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="bg-white rounded-lg p-2">
+                                <div class="text-lg font-bold text-orange-600">8</div>
+                                <div class="text-xs text-gray-600">新订单</div>
+                            </div>
+                            <div class="bg-white rounded-lg p-2">
+                                <div class="text-lg font-bold text-orange-600">3</div>
+                                <div class="text-xs text-gray-600">待发货</div>
+                            </div>
+                            <div class="bg-white rounded-lg p-2">
+                                <div class="text-lg font-bold text-orange-600">1</div>
+                                <div class="text-xs text-gray-600">售后中</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <div class="bg-white rounded-lg border border-gray-200 p-4 card-hover">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">新订单</span>
+                                    <span class="text-sm text-gray-500">#20241114001</span>
+                                </div>
+                                <span class="text-sm font-medium">¥2,580</span>
+                            </div>
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-seedling text-green-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-sm">复合肥 15-15-15</h4>
+                                    <p class="text-xs text-gray-500">50kg × 20袋</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="text-xs text-gray-500">
+                                    <i class="fas fa-user mr-1"></i>张农户 · 长沙市望城区
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="contactCustomer()" class="bg-blue-600 text-white px-3 py-1 rounded text-xs">
+                                        联系客户
+                                    </button>
+                                    <button onclick="processOrder()" class="bg-green-600 text-white px-3 py-1 rounded text-xs">
+                                        处理订单
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg border border-gray-200 p-4 card-hover">
+                            <div class="flex items-center justify-between mb-3">
+                                <div class="flex items-center space-x-2">
+                                    <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">待发货</span>
+                                    <span class="text-sm text-gray-500">#20241113002</span>
+                                </div>
+                                <span class="text-sm font-medium">¥1,850</span>
+                            </div>
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-bug text-blue-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-sm">高效氯氟氰菊酯</h4>
+                                    <p class="text-xs text-gray-500">500ml × 12瓶</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="text-xs text-gray-500">
+                                    <i class="fas fa-user mr-1"></i>李农场 · 株洲市天元区
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button onclick="arrangeDelivery()" class="bg-orange-600 text-white px-3 py-1 rounded text-xs">
+                                        安排配送
+                                    </button>
+                                    <button onclick="viewOrderDetail()" class="bg-gray-600 text-white px-3 py-1 rounded text-xs">
+                                        查看详情
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="viewAllOrders()" class="w-full bg-gray-100 text-gray-600 py-3 rounded-lg text-sm font-medium">
+                        查看全部订单
+                    </button>
+                </div>
+            </div>
+
+            <!-- 商品管理标签页 -->
+            <div id="productsTab" class="tab-content">
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-medium text-gray-800">商品管理</h3>
+                        <div class="flex space-x-2">
+                            <button onclick="openBMachineShop()" class="bg-green-600 text-white px-4 py-2 rounded-lg text-sm">农机服务商城</button>
+                            <button onclick="addProduct()" class="bg-blue-600 text-white px-4 py-2 rounded-lg text-sm">
+                                <i class="fas fa-plus mr-2"></i>添加商品
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                        <div class="p-4 border-b border-gray-100">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-seedling text-green-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-sm">复合肥 15-15-15</h4>
+                                    <p class="text-xs text-gray-500">50kg/袋 · 库存：200袋</p>
+                                    <p class="text-sm font-medium text-blue-600">¥125.00</p>
+                                </div>
+                                <div class="flex flex-col space-y-1">
+                                    <button onclick="editProduct()" class="bg-blue-600 text-white px-2 py-1 rounded text-xs">
+                                        编辑
+                                    </button>
+                                    <button onclick="manageStock()" class="bg-green-600 text-white px-2 py-1 rounded text-xs">
+                                        库存
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 border-b border-gray-100">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-bug text-blue-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-sm">高效氯氟氰菊酯</h4>
+                                    <p class="text-xs text-gray-500">500ml/瓶 · 库存：150瓶</p>
+                                    <p class="text-sm font-medium text-blue-600">¥68.00</p>
+                                </div>
+                                <div class="flex flex-col space-y-1">
+                                    <button onclick="editProduct()" class="bg-blue-600 text-white px-2 py-1 rounded text-xs">
+                                        编辑
+                                    </button>
+                                    <button onclick="manageStock()" class="bg-green-600 text-white px-2 py-1 rounded text-xs">
+                                        库存
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-4">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-seedling text-yellow-600"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 class="font-medium text-sm">杂交水稻种子</h4>
+                                    <p class="text-xs text-gray-500">1kg/袋 · 库存：80袋</p>
+                                    <p class="text-sm font-medium text-blue-600">¥45.00</p>
+                                </div>
+                                <div class="flex flex-col space-y-1">
+                                    <button onclick="editProduct()" class="bg-blue-600 text-white px-2 py-1 rounded text-xs">
+                                        编辑
+                                    </button>
+                                    <button onclick="manageStock()" class="bg-green-600 text-white px-2 py-1 rounded text-xs">
+                                        库存
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="viewAllProducts()" class="w-full bg-gray-100 text-gray-600 py-3 rounded-lg text-sm font-medium">
+                        查看全部商品
+                    </button>
+                </div>
+            </div>
+
+            <!-- 财务中心标签页 -->
+            <div id="financeTab" class="tab-content">
+                <div class="space-y-4">
+                    <div class="bg-green-50 rounded-lg p-4 border border-green-200">
+                        <div class="text-center">
+                            <h3 class="font-medium text-green-800 mb-2">账户余额</h3>
+                            <div class="text-3xl font-bold text-green-600 mb-1">¥156,890.50</div>
+                            <div class="text-xs text-green-600">可提现金额</div>
+                        </div>
+                        <div class="flex space-x-3 mt-4">
+                            <button onclick="withdraw()" class="flex-1 bg-green-600 text-white py-2 rounded-lg text-sm">
+                                提现
+                            </button>
+                            <button onclick="viewTransaction()" class="flex-1 bg-white text-green-600 border border-green-600 py-2 rounded-lg text-sm">
+                                交易记录
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-white rounded-lg border border-gray-200 p-4 text-center cursor-pointer" onclick="openBIncomeDetail()">
+                            <div class="text-xl font-bold text-blue-600 mb-1">¥45.6万</div>
+                            <div class="text-xs text-gray-600">本月收入</div>
+                        </div>
+                        <div class="bg-white rounded-lg border border-gray-200 p-4 text-center cursor-pointer" onclick="openBSpendDetail()">
+                            <div class="text-xl font-bold text-orange-600 mb-1">¥38.2万</div>
+                            <div class="text-xs text-gray-600">本月支出</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                        <div class="p-4 border-b border-gray-100">
+                            <h4 class="font-medium text-gray-800">最近交易</h4>
+                        </div>
+                        <div class="divide-y divide-gray-100">
+                            <div class="p-4 flex items-center justify-between">
+                                <div>
+                                    <div class="font-medium text-sm">订单收入 - #20241114001</div>
+                                    <div class="text-xs text-gray-500">2024-11-14 14:30</div>
+                                </div>
+                                <div class="text-green-600 font-medium">+¥2,580</div>
+                            </div>
+                            <div class="p-4 flex items-center justify-between">
+                                <div>
+                                    <div class="font-medium text-sm">提现到银行卡</div>
+                                    <div class="text-xs text-gray-500">2024-11-13 09:15</div>
+                                </div>
+                                <div class="text-red-600 font-medium">-¥10,000</div>
+                            </div>
+                            <div class="p-4 flex items-center justify-between">
+                                <div>
+                                    <div class="font-medium text-sm">订单收入 - #20241113001</div>
+                                    <div class="text-xs text-gray-500">2024-11-13 16:20</div>
+                                </div>
+                                <div class="text-green-600 font-medium">+¥1,850</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 个人中心标签页 -->
+            <div id="profileTab" class="tab-content">
+                <div class="space-y-4">
+                    <!-- 商家信息 -->
+                    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                        <div class="bg-blue-50 p-4">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-store text-white text-2xl"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-800">湖南农资有限公司</h3>
+                                    <p class="text-sm text-gray-600">认证服务商 · 金牌商家</p>
+                                    <div class="flex items-center mt-1">
+                                        <div class="flex text-yellow-400">
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                        </div>
+                                        <span class="text-xs text-gray-500 ml-1">4.9分 · 服务1234位客户</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="p-4 space-y-3">
+                            <div class="flex items-center justify-between py-2">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-user text-blue-600"></i>
+                                    <span class="text-sm">商家信息</span>
+                                </div>
+                                <button onclick="editBusinessInfo()" class="text-blue-600 text-sm">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between py-2">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-certificate text-green-600"></i>
+                                    <span class="text-sm">资质认证</span>
+                                </div>
+                                <button onclick="viewCertification()" class="text-blue-600 text-sm">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                            <div class="flex items-center justify-between py-2">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-map-marker-alt text-red-600"></i>
+                                    <span class="text-sm">服务区域</span>
+                                </div>
+                                <button onclick="setServiceArea()" class="text-blue-600 text-sm">
+                                    <i class="fas fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 数据统计 -->
+                    <div class="bg-white rounded-lg border border-gray-200 p-4">
+                        <h4 class="font-medium text-gray-800 mb-3">经营数据</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-blue-600">1,234</div>
+                                <div class="text-xs text-gray-600">本月订单</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-green-600">¥45.6万</div>
+                                <div class="text-xs text-gray-600">本月收入</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-orange-600">156</div>
+                                <div class="text-xs text-gray-600">新增客户</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-purple-600">98.5%</div>
+                                <div class="text-xs text-gray-600">好评率</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 功能菜单 -->
+                    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                        <div class="p-4 space-y-3">
+                            <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openCustomerService()">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-headset text-blue-600"></i>
+                                    <span class="text-sm">联系客服</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                            </div>
+                            <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openHelpCenter()">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-question-circle text-green-600"></i>
+                                    <span class="text-sm">帮助中心</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                            </div>
+                            <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openFeedback()">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-comment text-orange-600"></i>
+                                    <span class="text-sm">意见反馈</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                            </div>
+                            <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openAbout()">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-info-circle text-purple-600"></i>
+                                    <span class="text-sm">关于我们</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 设置 -->
+                    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                        <div class="p-4 space-y-3">
+                            <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openSettings()">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-cog text-gray-600"></i>
+                                    <span class="text-sm">系统设置</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                            </div>
+                            <div class="flex items-center justify-between py-2 cursor-pointer" onclick="logout()">
+                                <div class="flex items-center space-x-3">
+                                    <i class="fas fa-sign-out-alt text-red-600"></i>
+                                    <span class="text-sm">退出登录</span>
+                                </div>
+                                <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航 -->
+        <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
+            <div class="max-w-md mx-auto px-4 py-2">
+                <div class="flex justify-around">
+                    <button onclick="switchTab('home')" class="flex flex-col items-center py-2 text-blue-600">
+                        <i class="fas fa-home text-lg mb-1"></i>
+                        <span class="text-xs">首页</span>
+                    </button>
+                    <button onclick="switchTab('orders')" class="flex flex-col items-center py-2 text-gray-400">
+                        <i class="fas fa-clipboard-list text-lg mb-1"></i>
+                        <span class="text-xs">订单</span>
+                    </button>
+                    <button onclick="switchTab('products')" class="flex flex-col items-center py-2 text-gray-400">
+                        <i class="fas fa-box text-lg mb-1"></i>
+                        <span class="text-xs">商品</span>
+                    </button>
+                    <button onclick="switchTab('finance')" class="flex flex-col items-center py-2 text-gray-400">
+                        <i class="fas fa-chart-line text-lg mb-1"></i>
+                        <span class="text-xs">财务</span>
+                    </button>
+                    <button onclick="switchTab('profile')" class="flex flex-col items-center py-2 text-gray-400">
+                        <i class="fas fa-user text-lg mb-1"></i>
+                        <span class="text-xs">我的</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 标签页切换功能
+        function switchTab(tabName) {
+            // 隐藏所有标签页内容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // 移除所有按钮的活跃状态
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // 显示选中的标签页内容
+            document.getElementById(tabName + 'Tab').classList.add('active');
+            
+            // 设置对应按钮为活跃状态
+            document.getElementById(tabName + 'Btn').classList.add('active');
+        }
+
+        // 订单管理功能
+        function contactCustomer() {document.getElementById('bContactCustomerModal').classList.add('show')}
+
+        function processOrder() {document.getElementById('bProcessOrderModal').classList.add('show')}
+
+        function arrangeDelivery() {document.getElementById('bArrangeDeliveryModal').classList.add('show')}
+
+        function viewOrderDetail() {document.getElementById('bOrderDetailModal').classList.add('show')}
+
+        function viewAllOrders() {document.getElementById('bOrdersListModal').classList.add('show')}
+
+        // 商品管理功能
+        function addProduct() {document.getElementById('bAddProductModal').classList.add('show')}
+
+        function viewProductDetail() {document.getElementById('bProductDetailModal').classList.add('show')}
+
+        function editProduct() {document.getElementById('bEditProductModal').classList.add('show')}
+
+        function manageStock() {document.getElementById('bManageStockModal').classList.add('show')}
+
+        var __bpData=[],__bpFiltered=[],__bpPage=0,__bpSize=8;
+        function __bGenProducts(){var base=[{name:'复合肥 15-15-15',spec:'50kg/袋',price:'¥125.00'},{name:'高效氯氟氰菊酯',spec:'500ml/瓶',price:'¥68.00'},{name:'杂交水稻种子',spec:'1kg/袋',price:'¥45.00'}];var list=[];for(var i=0;i<50;i++){var b=base[i%base.length];list.push({name:b.name+' '+(i+1),spec:b.spec,price:b.price})}return list}
+        function __bpCard(p){var d=document.createElement('div');d.className='wf-card';d.innerHTML='<div class="text-sm font-medium">'+p.name+'</div><div class="text-xs text-gray-500">'+p.spec+'</div><div class="text-sm font-semibold text-blue-600">'+p.price+'</div><div class="flex space-x-2 mt-2"><button class="flex-1 bg-blue-600 text-white py-1 rounded text-xs">查看</button><button class="flex-1 bg-green-600 text-white py-1 rounded text-xs">库存</button></div>';d.querySelector('button:nth-child(1)').onclick=function(){document.getElementById('bProductDetailModal').classList.add('show')};d.querySelector('button:nth-child(2)').onclick=function(){document.getElementById('bManageStockModal').classList.add('show')};return d}
+        function __bpRenderMore(){var start=__bpPage*__bpSize;var end=start+__bpSize;var chunk=__bpFiltered.slice(start,end);var box=document.getElementById('bProductsWaterfall');chunk.forEach(function(p){box.appendChild(__bpCard(p))});__bpPage++;if(end>=__bpFiltered.length){document.getElementById('bPlEnd').style.display='block'}}
+        function viewAllProducts(){var m=document.getElementById('bProductsListModal');m.classList.add('show');__bpData=__bGenProducts();__bpFiltered=__bpData.slice();__bpPage=0;document.getElementById('bProductsWaterfall').innerHTML='';document.getElementById('bPlEnd').style.display='none';__bpRenderMore();var mc=m.querySelector('.modal-content');mc.onscroll=function(){if(mc.scrollTop+mc.clientHeight>=mc.scrollHeight-10){__bpRenderMore()}};document.getElementById('bpSearch').oninput=function(){var q=this.value.trim();__bpFiltered=__bpData.filter(function(p){return p.name.includes(q)||p.spec.includes(q)});__bpPage=0;document.getElementById('bProductsWaterfall').innerHTML='';document.getElementById('bPlEnd').style.display='none';__bpRenderMore()};document.getElementById('bpReset').onclick=function(){document.getElementById('bpSearch').value='';__bpFiltered=__bpData.slice();__bpPage=0;document.getElementById('bProductsWaterfall').innerHTML='';document.getElementById('bPlEnd').style.display='none';__bpRenderMore()}}
+
+        // 财务中心功能
+        function withdraw() {document.getElementById('bWithdrawModal').classList.add('show')}
+
+        function viewTransaction() {document.getElementById('bTransactionModal').classList.add('show')}
+
+        // 个人中心功能
+        function editBusinessInfo() {document.getElementById('bBusinessInfoModal').classList.add('show')}
+
+        function viewCertification() {document.getElementById('bCertificationModal').classList.add('show')}
+
+        function setServiceArea() {document.getElementById('bServiceAreaModal').classList.add('show')}
+
+        function openCustomerService() {document.getElementById('bCustomerServiceModal').classList.add('show')}
+
+        function openHelpCenter() {document.getElementById('bHelpCenterModal').classList.add('show')}
+
+        function openFeedback() {document.getElementById('bFeedbackModal').classList.add('show')}
+
+        function openAbout() {document.getElementById('bAboutModal').classList.add('show')}
+
+        function openSettings() {document.getElementById('bSettingsModal').classList.add('show')}
+
+        function logout() {document.getElementById('bLogoutModal').classList.add('show')}
+
+        // 其他功能
+        function showNotifications() {document.getElementById('bNotificationsModal').classList.add('show')}
+
+        function showSettings() {document.getElementById('bSettingsModal').classList.add('show')}
+        function bSubmitFeedback(){closeModal('bFeedbackModal');document.getElementById('bFeedbackSuccessModal').classList.add('show')}
+        function bSubmitAddProduct(){closeModal('bAddProductModal');document.getElementById('bAddProductSuccessModal').classList.add('show')}
+        function bSubmitWithdraw(){closeModal('bWithdrawModal');document.getElementById('bWithdrawSuccessModal').classList.add('show')}
+        function bUpdateStock(){closeModal('bManageStockModal');document.getElementById('bManageStockSuccessModal').classList.add('show')}
+
+        // 页面加载动画
+        if (window.anime) {
+            anime({
+                targets: '.card-hover',
+                translateY: [20, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(100),
+                duration: 600,
+                easing: 'easeOutQuart'
+            });
+        }
+        (function(){
+            var errs = window.__resErr||[];
+            if (!window.anime) errs.push('anime');
+            if (errs.length){
+                alert('资源加载失败：'+errs.join(', '));
+            }
+        })();
+        function bFormatTime(t){var d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1).toString().padStart(2,'0')+'-'+d.getDate().toString().padStart(2,'0')+' '+d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')}
+        function openBSubPage(id){document.querySelectorAll('.subpage').forEach(function(p){p.style.display='none'});document.getElementById(id).style.display='block';history.pushState({bsub:id},'', '#'+id)}
+        function closeBSubPage(){document.querySelectorAll('.subpage').forEach(function(p){p.style.display='none'});if(location.hash)history.replaceState(null,'',location.pathname)}
+        function goBackBSub(){if(location.hash){history.back()}else{closeBSubPage()}}
+        function openBOrdersDetail(){var box=document.getElementById('bOrdersDetailListPage');box.innerHTML='';var list=[{id:'#20241114001',name:'复合肥 15-15-15',amount:'¥2,580',status:'新订单'},{id:'#20241113002',name:'高效氯氟氰菊酯',amount:'¥1,850',status:'待发货'}];list.forEach(function(o){var el=document.createElement('div');el.className='p-3 bg-gray-50 rounded flex justify-between';el.innerHTML='<span>'+o.id+' · '+o.name+'</span><span class="text-green-700">'+o.amount+' · '+o.status+'</span>';box.appendChild(el)});openBSubPage('bOrdersDetailPage')}
+        function openBIncomeDetail(){var box=document.getElementById('bIncomeDetailListPage');box.innerHTML='';var income=[{desc:'订单收入 - #20241114001',amount:'+¥2,580',time:Date.now()-3600000},{desc:'订单收入 - #20241113001',amount:'+¥1,850',time:Date.now()-86400000}];income.forEach(function(r){var el=document.createElement('div');el.className='p-3 bg-gray-50 rounded flex justify-between';el.innerHTML='<span>'+r.desc+'</span><span class="text-green-700">'+r.amount+' · '+bFormatTime(r.time)+'</span>';box.appendChild(el)});openBSubPage('bIncomeDetailPage')}
+        function openBSpendDetail(){var box=document.getElementById('bSpendDetailListPage');box.innerHTML='';var spend=[{desc:'提现到银行卡',amount:'-¥10,000',time:Date.now()-5400000},{desc:'仓储费用',amount:'-¥1,200',time:Date.now()-172800000}];spend.forEach(function(r){var el=document.createElement('div');el.className='p-3 bg-gray-50 rounded flex justify-between';el.innerHTML='<span>'+r.desc+'</span><span class="text-red-700">'+r.amount+' · '+bFormatTime(r.time)+'</span>';box.appendChild(el)});openBSubPage('bSpendDetailPage')}
+        function openBRatingDetail(){alert('近期评分：4.9（近30天）\n五星评价占比：92%')}
+        window.addEventListener('popstate',function(ev){if(ev.state&&ev.state.bsub){document.querySelectorAll('.subpage').forEach(function(p){p.style.display='none'});var el=document.getElementById(ev.state.bsub);if(el)el.style.display='block'}else{closeBSubPage()}})
+    </script>
+
+    <div id="bContactCustomerModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">联系客户</h3><button onclick="closeModal('bContactCustomerModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><div class="text-sm">电话：138****8888</div><div class="text-sm">地址：长沙市望城区雷锋镇</div><button class="w-full bg-blue-600 text-white py-2 rounded text-sm" onclick="closeModal('bContactCustomerModal')">我知道了</button></div></div></div>
+    <div id="bProcessOrderModal" class="modal"><div class="modal-content"><div class="text-center space-y-3"><div class="text-green-600 text-2xl font-bold">订单处理成功</div><div class="text-sm text-gray-600">已通知客户安排配送</div><button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="closeModal('bProcessOrderModal')">关闭</button></div></div></div>
+    <div id="bArrangeDeliveryModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">安排配送</h3><button onclick="closeModal('bArrangeDeliveryModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-3"><select class="w-full border border-gray-300 rounded px-3 py-2"><option>自有配送</option><option>第三方物流</option></select><input class="w-full border border-gray-300 rounded px-3 py-2" placeholder="预计送达时间"><button class="w-full bg-orange-600 text-white py-2 rounded text-sm" onclick="closeModal('bArrangeDeliveryModal')">确认安排</button></div></div></div>
+    <div id="bOrderDetailModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">订单详情</h3><button onclick="closeModal('bOrderDetailModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><div class="text-sm">订单号：#20241113002</div><div class="text-sm">客户：李农场</div><div class="text-sm">商品：高效氯氟氰菊酯 × 12瓶</div><div class="text-sm">金额：¥1,850</div><div class="text-sm">状态：待发货</div></div></div></div>
+    <div id="bOrdersListModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">全部订单</h3><button onclick="closeModal('bOrdersListModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><div class="flex items-center justify-between p-3 bg-gray-50 rounded"><div class="text-sm">#20241114001</div><span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">新订单</span></div><div class="flex items-center justify-between p-3 bg-gray-50 rounded"><div class="text-sm">#20241113002</div><span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">待发货</span></div></div></div></div>
+    <div id="bAddProductModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">添加商品</h3><button onclick="closeModal('bAddProductModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><input class="w-full border border-gray-300 rounded px-3 py-2" placeholder="商品名称"><input class="w-full border border-gray-300 rounded px-3 py-2" placeholder="价格"><input class="w-full border border-gray-300 rounded px-3 py-2" placeholder="库存"><button class="w-full bg-blue-600 text-white py-2 rounded text-sm" onclick="bSubmitAddProduct()">提交</button></div></div></div>
+    <div id="bAddProductSuccessModal" class="modal"><div class="modal-content"><div class="text-center space-y-3"><div class="text-green-600 text-2xl font-bold">添加成功</div><button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="closeModal('bAddProductSuccessModal')">关闭</button></div></div></div>
+    <div id="bProductDetailModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">商品详情</h3><button onclick="closeModal('bProductDetailModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><div class="text-sm">名称：复合肥 15-15-15</div><div class="text-sm">分类：化肥</div><div class="text-sm">价格：¥125.00</div><div class="text-sm">库存：1,200袋</div><div class="text-sm">状态：上架</div></div></div></div>
+    <div id="bEditProductModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">编辑商品</h3><button onclick="closeModal('bEditProductModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><input class="w-full border border-gray-300 rounded px-3 py-2" value="复合肥 15-15-15"><input class="w-full border border-gray-300 rounded px-3 py-2" value="¥125.00"><button class="w-full bg-blue-600 text-white py-2 rounded text-sm" onclick="closeModal('bEditProductModal')">保存</button></div></div></div>
+    <div id="bManageStockModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">库存管理</h3><button onclick="closeModal('bManageStockModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><input class="w-full border border-gray-300 rounded px-3 py-2" placeholder="调整数量"><button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="bUpdateStock()">提交</button></div></div></div>
+    <div id="bManageStockSuccessModal" class="modal"><div class="modal-content"><div class="text-center space-y-3"><div class="text-green-600 text-2xl font-bold">已更新库存</div><button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="closeModal('bManageStockSuccessModal')">关闭</button></div></div></div>
+    <div id="bProductsListModal" class="modal"><div class="modal-content"><div class="pl-head"><div class="flex justify-between items-center mb-3"><h3 class="font-bold text-lg">全部商品</h3><button onclick="closeModal('bProductsListModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="flex items-center space-x-2"><input id="bpSearch" type="text" placeholder="搜索商品/规格" class="flex-1 border border-gray-300 rounded px-3 py-2"><button id="bpReset" class="bg-gray-200 text-gray-700 px-3 py-2 rounded text-sm">重置</button></div></div><div id="bProductsWaterfall" class="waterfall"></div><div id="bPlEnd" class="text-center text-xs text-gray-500 mt-2" style="display:none">没有更多了</div></div></div>
+    <div id="bWithdrawModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">申请提现</h3><button onclick="closeModal('bWithdrawModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><input class="w-full border border-gray-300 rounded px-3 py-2" placeholder="提现金额"><button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="bSubmitWithdraw()">提交申请</button></div></div></div>
+    <div id="bWithdrawSuccessModal" class="modal"><div class="modal-content"><div class="text-center space-y-3"><div class="text-green-600 text-2xl font-bold">提现申请已提交</div><div class="text-xs text-gray-500">预计1-3个工作日到账</div><button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="closeModal('bWithdrawSuccessModal')">关闭</button></div></div></div>
+    <div id="bTransactionModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">交易记录</h3><button onclick="closeModal('bTransactionModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><div class="p-3 bg-gray-50 rounded flex justify-between"><span>订单收入 - #20241114001</span><span class="text-green-600">+¥2,580</span></div><div class="p-3 bg-gray-50 rounded flex justify-between"><span>提现到银行卡</span><span class="text-red-600">-¥10,000</span></div></div></div></div>
+    <div id="bBusinessInfoModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">商家信息</h3><button onclick="closeModal('bBusinessInfoModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><input class="w-full border border-gray-300 rounded px-3 py-2" value="湖南农资有限公司"><input class="w-full border border-gray-300 rounded px-3 py-2" value="联系人：李经理"><button class="w-full bg-blue-600 text-white py-2 rounded text-sm" onclick="closeModal('bBusinessInfoModal')">保存</button></div></div></div>
+    <div id="bCertificationModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">资质认证</h3><button onclick="closeModal('bCertificationModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><div class="p-3 bg-gray-50 rounded">营业执照 · 已认证</div><div class="p-3 bg-gray-50 rounded">农药经营许可证 · 已认证</div><div class="p-3 bg-gray-50 rounded">税务登记证 · 已认证</div></div></div></div>
+    <div id="bServiceAreaModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">服务区域</h3><button onclick="closeModal('bServiceAreaModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><input class="w-full border border-gray-300 rounded px-3 py-2" placeholder="配送范围描述"><button class="w-full bg-blue-600 text-white py-2 rounded text-sm" onclick="closeModal('bServiceAreaModal')">保存</button></div></div></div>
+    <div id="bCustomerServiceModal" class="modal"><div class="modal-content"><div class="text-center space-y-3"><div class="text-lg font-bold">客服热线</div><div class="text-sm">400-888-9999</div><div class="text-xs text-gray-500">工作日 9:00-18:00</div><button class="w-full bg-blue-600 text-white py-2 rounded text-sm" onclick="closeModal('bCustomerServiceModal')">关闭</button></div></div></div>
+    <div id="bHelpCenterModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">帮助中心</h3><button onclick="closeModal('bHelpCenterModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><div class="p-3 bg-gray-50 rounded">如何处理订单</div><div class="p-3 bg-gray-50 rounded">如何管理库存</div></div></div></div>
+    <div id="bFeedbackModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">意见反馈</h3><button onclick="closeModal('bFeedbackModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><input class="w-full border border-gray-300 rounded px-3 py-2" placeholder="联系方式"><textarea class="w-full border border-gray-300 rounded px-3 py-2" rows="3" placeholder="反馈内容"></textarea><button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="bSubmitFeedback()">提交</button></div></div></div>
+    <div id="bFeedbackSuccessModal" class="modal"><div class="modal-content"><div class="text-center space-y-3"><div class="text-green-600 text-2xl font-bold">提交成功</div><button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="closeModal('bFeedbackSuccessModal')">关闭</button></div></div></div>
+    <div id="bAboutModal" class="modal"><div class="modal-content"><div class="text-center space-y-3"><div class="text-lg font-bold">关于我们</div><div class="text-sm">力本惠农综合服务平台</div><div class="text-xs text-gray-500">版本 v1.0.0</div><button class="w-full bg-blue-600 text-white py-2 rounded text-sm" onclick="closeModal('bAboutModal')">关闭</button></div></div></div>
+    <div id="bSettingsModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">设置</h3><button onclick="closeModal('bSettingsModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><label class="flex items-center justify-between"><span class="text-sm">通知设置</span><input type="checkbox" checked></label><label class="flex items-center justify-between"><span class="text-sm">隐私设置</span><input type="checkbox" checked></label><button class="w-full bg-blue-600 text-white py-2 rounded text-sm" onclick="closeModal('bSettingsModal')">保存</button></div></div></div>
+    <div id="bNotificationsModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">通知消息</h3><button onclick="closeModal('bNotificationsModal')" class="text-gray-500"><i class="fas fa-times"></i></button></div><div class="space-y-2"><div class="p-3 bg-gray-50 rounded">新用户注册：15人</div><div class="p-3 bg-gray-50 rounded">新订单提醒：23单</div><div class="p-3 bg-gray-50 rounded">投诉处理：8个待处理</div><div class="p-3 bg-gray-50 rounded">库存预警：5种商品</div></div></div></div>
+    <div id="bLogoutModal" class="modal"><div class="modal-content"><div class="text-center space-y-3"><div class="text-lg font-bold">确认退出登录</div><div class="flex space-x-2"><button class="flex-1 bg-gray-300 text-gray-700 py-2 rounded text-sm" onclick="closeModal('bLogoutModal')">取消</button><button class="flex-1 bg-red-600 text-white py-2 rounded text-sm" onclick="closeModal('bLogoutModal')">退出</button></div></div></div></div>
+
+    <!-- 概览明细子页面 -->
+    <div id="bOrdersDetailPage" class="subpage">
+        <div class="sub-header"><div class="sub-back" onclick="goBackBSub()"><i class="fas fa-chevron-left"></i><span>返回</span></div><div class="sub-title">本月订单明细</div></div>
+        <div id="bOrdersDetailListPage" class="p-4 space-y-2"></div>
+    </div>
+    <div id="bIncomeDetailPage" class="subpage">
+        <div class="sub-header"><div class="sub-back" onclick="goBackBSub()"><i class="fas fa-chevron-left"></i><span>返回</span></div><div class="sub-title">本月收入明细</div></div>
+        <div id="bIncomeDetailListPage" class="p-4 space-y-2"></div>
+    </div>
+    <div id="bSpendDetailPage" class="subpage">
+        <div class="sub-header"><div class="sub-back" onclick="goBackBSub()"><i class="fas fa-chevron-left"></i><span>返回</span></div><div class="sub-title">本月支出明细</div></div>
+        <div id="bSpendDetailListPage" class="p-4 space-y-2"></div>
+    </div>
+
+</body>
+</html>

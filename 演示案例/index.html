@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>力本惠农综合服务平台 - 产品演示</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #10b981;
+            --secondary-color: #059669;
+            --accent-color: #34d399;
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+            color: var(--text-primary);
+        }
+        
+        .card-modern {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card-modern::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+        
+        .card-modern:hover::before {
+            transform: scaleX(1);
+        }
+        
+        .card-modern:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: var(--primary-color);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .floating-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        .pulse-glow {
+            animation: pulse-glow 2s ease-in-out infinite alternate;
+        }
+        
+        @keyframes pulse-glow {
+            from { box-shadow: 0 0 20px rgba(16, 185, 129, 0.3); }
+            to { box-shadow: 0 0 30px rgba(16, 185, 129, 0.6); }
+        }
+        
+        .nav-bar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .feature-icon {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.3);
+        }
+        
+        .feature-icon::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            animation: shine 3s infinite;
+        }
+        
+        @keyframes shine {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .demo-button {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 12px;
+            padding: 14px 28px;
+            color: white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .demo-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.4);
+        }
+        
+        .demo-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .demo-button:hover::before {
+            left: 100%;
+        }
+        
+        .stats-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+        }
+        
+        .stats-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(16, 185, 129, 0.15);
+        }
+        
+        .tech-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 24px;
+            margin-top: 32px;
+        }
+        
+        .tech-item {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .tech-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(16, 185, 129, 0.15);
+        }
+        
+        .footer {
+            background: #ffffff;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .contact-item {
+            display: flex;
+            align-items: center;
+            space-x: 12px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 16px;
+            transition: all 0.3s ease;
+        }
+        
+        .contact-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.15);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="nav-bar sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-xl flex items-center justify-center mr-3 pulse-glow">
+                        <i class="fas fa-seedling text-white"></i>
+                    </div>
+                    <h1 class="text-xl font-bold text-gray-800">力本惠农综合服务平台</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="showAbout()" class="text-gray-600 hover:text-green-600 transition-colors">
+                        <i class="fas fa-info-circle text-lg"></i>
+                    </button>
+                    <button onclick="showContact()" class="text-gray-600 hover:text-green-600 transition-colors">
+                        <i class="fas fa-phone text-lg"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主要内容区域 -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <!-- 项目介绍 -->
+        <div class="text-center mb-20">
+            <div class="floating-animation inline-block mb-8">
+                <div class="w-32 h-32 bg-gradient-to-br from-green-500 via-green-600 to-green-700 rounded-3xl flex items-center justify-center mx-auto pulse-glow">
+                    <i class="fas fa-tractor text-white text-5xl"></i>
+                </div>
+            </div>
+            <h2 class="text-5xl font-bold text-gray-800 mb-6">
+                <span class="gradient-text">力本惠农</span> 综合服务平台
+            </h2>
+            <p class="text-xl text-gray-600 mb-10 max-w-3xl mx-auto leading-relaxed">
+                构建现代化农业服务体系，服务三农，助农增收
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                <div class="stats-card">
+                    <div class="text-3xl font-bold text-green-600 mb-2">12,456</div>
+                    <div class="text-gray-600 text-sm">服务农户</div>
+                </div>
+                <div class="stats-card">
+                    <div class="text-3xl font-bold text-green-600 mb-2">456</div>
+                    <div class="text-gray-600 text-sm">入驻商家</div>
+                </div>
+                <div class="stats-card">
+                    <div class="text-3xl font-bold text-green-600 mb-2">89</div>
+                    <div class="text-gray-600 text-sm">服务站点</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 完整功能演示 -->
+        <div class="mb-20">
+            <div class="text-center mb-12">
+                <h3 class="text-4xl font-bold text-gray-800 mb-4">
+                    <span class="gradient-text">完整功能</span> 演示
+                </h3>
+                <p class="text-lg text-gray-600">体验平台全部功能模块，了解完整的业务流程</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- C端完整演示 -->
+                <div class="card-modern p-8 text-center">
+                    <div class="feature-icon">
+                        <i class="fas fa-mobile-alt text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">力本惠农</h3>
+                    <p class="text-green-600 text-sm mb-6">农民用户端</p>
+                    <ul class="text-sm text-gray-600 space-y-2 mb-8 text-left">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            完整购物流程
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            农机服务预约
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            补贴申报功能
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            个人中心管理
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            客户服务入口
+                        </li>
+                    </ul>
+                    <button onclick="openCFullDemo()" class="demo-button w-full">
+                        立即体验
+                    </button>
+                </div>
+
+                <!-- B端完整演示 -->
+                <div class="card-modern p-8 text-center">
+                    <div class="feature-icon">
+                        <i class="fas fa-store text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">力本服务商</h3>
+                    <p class="text-blue-600 text-sm mb-6">商家管理端</p>
+                    <ul class="text-sm text-gray-600 space-y-2 mb-8 text-left">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            订单管理系统
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            商品库存管理
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            财务中心功能
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            数据统计分析
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            个人中心完善
+                        </li>
+                    </ul>
+                    <button onclick="openBFullDemo()" class="demo-button w-full">
+                        立即体验
+                    </button>
+                </div>
+
+                <!-- M端完整演示 -->
+                <div class="card-modern p-8 text-center">
+                    <div class="feature-icon">
+                        <i class="fas fa-users-cog text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">力本站长工作台</h3>
+                    <p class="text-orange-600 text-sm mb-6">站长管理端</p>
+                    <ul class="text-sm text-gray-600 space-y-2 mb-8 text-left">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            订单协调管理
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            客户关系管理
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            精准营销工具
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            农机协调功能
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            客户咨询服务
+                        </li>
+                    </ul>
+                    <button onclick="openMFullDemo()" class="demo-button w-full">
+                        立即体验
+                    </button>
+                </div>
+
+                <!-- 后台管理 -->
+                <div class="card-modern p-8 text-center">
+                    <div class="feature-icon">
+                        <i class="fas fa-desktop text-white text-3xl"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-800 mb-3">力本后台管理系统</h3>
+                    <p class="text-purple-600 text-sm mb-6">平台运营端</p>
+                    <ul class="text-sm text-gray-600 space-y-2 mb-8 text-left">
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            数据监控大屏
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            用户管理系统
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            商品订单管理
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            财务中心管理
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-check text-green-500 mr-2 text-xs"></i>
+                            客户服务系统
+                        </li>
+                    </ul>
+                    <button onclick="openAdminDemo()" class="demo-button w-full">
+                        立即体验
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 平台特色 -->
+        <div class="mb-20">
+            <div class="text-center mb-12">
+                <h3 class="text-4xl font-bold text-gray-800 mb-4">
+                    <span class="gradient-text">平台特色</span>
+                </h3>
+                <p class="text-lg text-gray-600">四大端口协同，构建完整的农业服务生态</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="card-modern p-8 text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-mobile-alt text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-800 mb-3">移动优先</h4>
+                    <p class="text-gray-600 text-sm leading-relaxed">专为农业场景设计，支持手机、平板等移动设备，随时随地使用</p>
+                </div>
+                <div class="card-modern p-8 text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-network-wired text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-800 mb-3">多端协同</h4>
+                    <p class="text-gray-600 text-sm leading-relaxed">C端、B端、M端、后台管理四大端口无缝协作，数据实时同步</p>
+                </div>
+                <div class="card-modern p-8 text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-chart-line text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-800 mb-3">数据驱动</h4>
+                    <p class="text-gray-600 text-sm leading-relaxed">实时监控运营数据，智能分析业务趋势，辅助决策</p>
+                </div>
+                <div class="card-modern p-8 text-center">
+                    <div class="w-16 h-16 bg-gradient-to-br from-orange-500 to-orange-600 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                        <i class="fas fa-shield-alt text-white text-2xl"></i>
+                    </div>
+                    <h4 class="text-xl font-semibold text-gray-800 mb-3">安全可靠</h4>
+                    <p class="text-gray-600 text-sm leading-relaxed">多重安全保障，确保交易和数据安全，值得信赖</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 技术架构 -->
+        <div class="card-modern p-12 mb-20">
+            <div class="text-center mb-10">
+                <h3 class="text-3xl font-bold text-gray-800 mb-4">
+                    <span class="gradient-text">技术架构</span>
+                </h3>
+                <p class="text-gray-600">采用现代化技术栈，确保系统稳定性和扩展性</p>
+            </div>
+            
+            <div class="tech-grid">
+                <div class="tech-item">
+                    <i class="fab fa-html5 text-orange-500 text-4xl mb-4"></i>
+                    <h5 class="font-semibold text-gray-800 mb-2">HTML5</h5>
+                    <p class="text-gray-600 text-sm">现代Web标准</p>
+                </div>
+                <div class="tech-item">
+                    <i class="fab fa-css3-alt text-blue-500 text-4xl mb-4"></i>
+                    <h5 class="font-semibold text-gray-800 mb-2">Tailwind CSS</h5>
+                    <p class="text-gray-600 text-sm">原子化CSS框架</p>
+                </div>
+                <div class="tech-item">
+                    <i class="fab fa-js-square text-yellow-500 text-4xl mb-4"></i>
+                    <h5 class="font-semibold text-gray-800 mb-2">JavaScript</h5>
+                    <p class="text-gray-600 text-sm">原生JS开发</p>
+                </div>
+                <div class="tech-item">
+                    <i class="fas fa-chart-bar text-green-500 text-4xl mb-4"></i>
+                    <h5 class="font-semibold text-gray-800 mb-2">ECharts</h5>
+                    <p class="text-gray-600 text-sm">数据可视化</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 联系我们 -->
+        <div class="text-center mb-16">
+            <h3 class="text-3xl font-bold text-gray-800 mb-8">
+                <span class="gradient-text">联系我们</span>
+            </h3>
+            <div class="flex justify-center space-x-8">
+                <div class="contact-item">
+                    <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-phone text-white"></i>
+                    </div>
+                    <span class="text-lg text-gray-800">400-888-9999</span>
+                </div>
+                <div class="contact-item">
+                    <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-green-600 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-envelope text-white"></i>
+                    </div>
+                    <span class="text-lg text-gray-800">service@hnsupply.com</span>
+                </div>
+                <div class="contact-item">
+                    <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-purple-600 rounded-lg flex items-center justify-center mr-3">
+                        <i class="fas fa-map-marker-alt text-white"></i>
+                    </div>
+                    <span class="text-lg text-gray-800">湖南省长沙市芙蓉区</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer class="footer py-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p class="text-gray-600 text-sm">© 2024 力本惠农综合服务平台. 服务三农，助农增收.</p>
+        </div>
+    </footer>
+
+    <script>
+        // 打开C端完整演示
+        function openCFullDemo() {
+            window.open('c端完整演示.html', '_blank');
+        }
+
+        // 打开B端完整演示
+        function openBFullDemo() {
+            window.open('b端完整演示.html', '_blank');
+        }
+
+        // 打开M端完整演示
+        function openMFullDemo() {
+            window.open('m端完整演示.html', '_blank');
+        }
+
+        // 打开后台管理演示
+        function openAdminDemo() {
+            window.open('后台管理.html', '_blank');
+        }
+
+        // 显示关于信息
+        function showAbout() {
+            alert('力本惠农综合服务平台\n\n服务三农，助农增收\n构建现代化农业服务体系\n\n版本：v1.0.0\n开发时间：2024年11月');
+        }
+
+        // 显示联系方式
+        function showContact() {
+            alert('联系我们：\n\n客服电话：400-888-9999\n邮箱：service@hnsupply.com\n地址：湖南省长沙市芙蓉区\n\n服务时间：工作日 9:00-18:00');
+        }
+
+        // 页面加载动画
+        anime({
+            targets: '.card-modern',
+            translateY: [50, 0],
+            opacity: [0, 1],
+            delay: anime.stagger(200),
+            duration: 800,
+            easing: 'easeOutQuart'
+        });
+
+        anime({
+            targets: '.stats-card',
+            scale: [0.9, 1],
+            opacity: [0, 1],
+            delay: anime.stagger(100),
+            duration: 600,
+            easing: 'easeOutQuart'
+        });
+
+        anime({
+            targets: '.floating-animation',
+            translateY: [-15, 0],
+            duration: 2000,
+            loop: true,
+            direction: 'alternate',
+            easing: 'easeInOutSine'
+        });
+
+        // 滚动动画
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.tech-item, .stats-card').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'all 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>

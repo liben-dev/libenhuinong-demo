@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>力本惠农 - 完整功能演示</title>
+    <script src="https://cdn.tailwindcss.com" onerror="window.__resErr=(window.__resErr||[]).concat('tailwind')"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js" onerror="window.__resErr=(window.__resErr||[]).concat('anime')"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet" onerror="window.__resErr=(window.__resErr||[]).concat('fontawesome')">
+    <style>
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background-color: white;
+            margin: auto;
+            padding: 20px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 420px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .subpage{position:fixed;inset:0;background:#fff;z-index:60;overflow-y:auto;display:none}
+        .sub-header{position:sticky;top:0;background:#fff;border-bottom:1px solid #E9ECEF;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+        .sub-title{font-weight:700}
+        .sub-back{display:flex;align-items:center;gap:8px;color:#111;cursor:pointer}
+        .sub-back i{color:#6b7280}
+        .waterfall{column-count:2;column-gap:12px}
+        .wf-card{break-inside:avoid;margin-bottom:12px;background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:8px}
+        .pl-head{position:sticky;top:0;background:#fff;z-index:20;border-bottom:1px solid #e5e7eb;padding-bottom:8px}
+        .sub-layout{display:flex}
+        .sub-sider{width:96px;border-right:1px solid #e5e7eb;background:#fafafa}
+        .sider-item{padding:10px 12px;cursor:pointer;font-size:12px;color:#374151;border-left:3px solid transparent}
+        .sider-item.active{background:#f3f4f6;border-left-color:#10B981;color:#111}
+        .sub-main{flex:1}
+        .page-content {
+            display: none;
+            padding-bottom: 80px;
+        }
+        .page-content.active {
+            display: block;
+        }
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e5e7eb;
+            z-index: 40;
+        }
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 8px 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .nav-item.active {
+            color: #10B981;
+        }
+        .nav-item:not(.active) {
+            color: #6B7280;
+        }
+        .ad-carousel{height:160px;user-select:none;touch-action:none}
+        .ad-slide img{user-select:none;-webkit-user-drag:none}
+        .ad-track{position:relative;height:100%;cursor:grab}
+        .ad-track.dragging{cursor:grabbing}
+        .ad-slide{position:absolute;top:0;left:0;width:100%;height:100%;transition:transform .5s ease,opacity .5s ease;will-change:transform,opacity;background:#0ea5a6;transform:translateX(100%);opacity:0;animation:adcycle 25s infinite ease-in-out}
+        @keyframes adcycle{0%{transform:translateX(100%);opacity:0}2%{transform:translateX(0);opacity:1}18%{transform:translateX(0);opacity:1}20%{transform:translateX(-100%);opacity:0}100%{transform:translateX(-100%);opacity:0}}
+        .ad-slide:nth-child(1){animation-delay:0s}
+        .ad-slide:nth-child(2){animation-delay:5s}
+        .ad-slide:nth-child(3){animation-delay:10s}
+        .ad-slide:nth-child(4){animation-delay:15s}
+        .ad-slide:nth-child(5){animation-delay:20s}
+        .ad-paused .ad-slide{animation-play-state:paused}
+        .ad-slide img{width:100%;height:100%;object-fit:cover}
+        .ad-caption{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+        .ad-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:4px}
+        @keyframes adslide{0%{transform:translateX(0)}20%{transform:translateX(-20%)}40%{transform:translateX(-40%)}60%{transform:translateX(-60%)}80%{transform:translateX(-80%)}100%{transform:translateX(0)}}
+        .ad-auto{animation:adslide 25s infinite}
+        .ad-dot{width:6px;height:6px;border-radius:9999px;background:#e5e7eb;opacity:.8;cursor:pointer}
+        .ad-dot.active{background:#10B981;opacity:1}
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- 顶部导航 -->
+    <div class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-md mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <h1 class="text-lg font-bold text-gray-800">力本惠农</h1>
+                <div class="flex items-center space-x-4">
+                    <button onclick="showCustomerService()" class="text-gray-600 hover:text-green-600">
+                        <i class="fas fa-headset text-lg"></i>
+                    </button>
+                    <button onclick="showNotifications()" class="text-gray-600 hover:text-green-600 relative">
+                        <i class="fas fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="ordersDetailModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-3"><h3 class="font-bold text-lg">本月订单明细</h3><button onclick="closeModal('ordersDetailModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div><div id="ordersDetailList" class="space-y-2"></div></div></div>
+    <div id="spendDetailModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-3"><h3 class="font-bold text-lg">本月消费明细</h3><button onclick="closeModal('spendDetailModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div><div id="spendDetailList" class="space-y-2"></div></div></div>
+    <div id="pointsDetailModal" class="modal"><div class="modal-content"><div class="flex justify-between items-center mb-3"><h3 class="font-bold text-lg">积分明细</h3><button onclick="closeModal('pointsDetailModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div><div class="space-y-4"><div><div class="font-medium mb-2">获取记录</div><div id="pointsEarnList" class="space-y-2"></div></div><div><div class="font-medium mb-2">消费记录</div><div id="pointsUseList" class="space-y-2"></div></div></div></div></div>
+    <!-- 主要内容区域 -->
+    <div class="max-w-md mx-auto bg-white min-h-screen">
+        <!-- 首页内容 -->
+        <div id="homePage" class="page-content active">
+            <!-- 搜索栏 -->
+            <div class="p-4 bg-gradient-to-r from-green-400 to-green-600">
+                <div class="relative">
+                    <input type="text" placeholder="搜索农资、农机、农产品..." 
+                           class="w-full py-3 px-4 pl-12 rounded-full border-0 focus:ring-2 focus:ring-white focus:outline-none">
+                    <i class="fas fa-search absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+
+            <!-- 轮播图 -->
+            <div id="adCarousel" class="relative ad-carousel overflow-hidden bg-gray-100">
+                <div id="adTrack" class="ad-track">
+                    <div class="ad-slide active"><img src="resources/smart-farm.jpg" alt="力本惠农服务"><div class="ad-caption"><div class="text-xl font-bold mb-1">力本惠农服务</div><div class="text-sm opacity-90">服务三农，助农增收</div></div></div>
+                    <div class="ad-slide next"><img src="resources/machine-1.jpg" alt="农机服务"><div class="ad-caption"><div class="text-xl font-bold mb-1">农机服务</div><div class="text-sm opacity-90">收割机·拖拉机·无人机</div></div></div>
+                    <div class="ad-slide next"><img src="resources/hn-huangtao.jpg" alt="炎陵黄桃"><div class="ad-caption"><div class="text-xl font-bold mb-1">炎陵黄桃</div><div class="text-sm opacity-90">产地直发 新鲜采摘</div></div></div>
+                    <div class="ad-slide next"><img src="resources/hn-anhua-black-tea.jpg" alt="安化黑茶"><div class="ad-caption"><div class="text-xl font-bold mb-1">安化黑茶</div><div class="text-sm opacity-90">经典好茶 健康茶饮</div></div></div>
+                    <div class="ad-slide next"><img src="resources/hn-choudoufu.jpg" alt="长沙臭豆腐"><div class="ad-caption"><div class="text-xl font-bold mb-1">长沙臭豆腐</div><div class="text-sm opacity-90">地道风味 香辣爽口</div></div></div>
+                </div>
+                <div id="adDots" class="ad-dots">
+                    <div class="ad-dot active" onclick="adGo(0)"></div>
+                    <div class="ad-dot" onclick="adGo(1)"></div>
+                    <div class="ad-dot" onclick="adGo(2)"></div>
+                    <div class="ad-dot" onclick="adGo(3)"></div>
+                    <div class="ad-dot" onclick="adGo(4)"></div>
+                </div>
+            </div>
+
+            <!-- 功能模块 -->
+            <div class="p-4 space-y-6">
+                <!-- 农资商城 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer" onclick="openProductList(event)">
+                    <div class="bg-green-50 p-4 border-b border-green-100">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-green-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-seedling text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">农资商城</h3>
+                                <p class="text-sm text-gray-600">优质农资，厂家直供</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 grid grid-cols-2 gap-4">
+                        <div class="text-center">
+                            <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                <i class="fas fa-leaf text-orange-600 text-lg"></i>
+                            </div>
+                            <p class="text-sm text-gray-600">化肥</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                <i class="fas fa-bug text-blue-600 text-lg"></i>
+                            </div>
+                            <p class="text-sm text-gray-600">农药</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                <i class="fas fa-seedling text-yellow-600 text-lg"></i>
+                            </div>
+                            <p class="text-sm text-gray-600">种子</p>
+                        </div>
+                        <div class="text-center">
+                            <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                <i class="fas fa-tools text-purple-600 text-lg"></i>
+                            </div>
+                            <p class="text-sm text-gray-600">农具</p>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <button onclick="openProductList(event)" class="w-full bg-green-600 text-white py-2 rounded-lg text-sm font-medium">
+                            进入商城
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 农机服务 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="bg-blue-50 p-4 border-b border-blue-100">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-tractor text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">农机服务</h3>
+                                <p class="text-sm text-gray-600">农机租赁，作业服务</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 grid grid-cols-2 gap-4">
+                        <div onclick="openMachineryService()" class="text-center cursor-pointer card-hover p-3 rounded-lg">
+                            <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                <i class="fas fa-search text-green-600 text-lg"></i>
+                            </div>
+                            <p class="text-sm text-gray-600">找农机</p>
+                        </div>
+                        <div onclick="publishMachineryNeed()" class="text-center cursor-pointer card-hover p-3 rounded-lg">
+                            <div class="w-12 h-12 bg-orange-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                <i class="fas fa-plus text-orange-600 text-lg"></i>
+                            </div>
+                            <p class="text-sm text-gray-600">发布需求</p>
+                        </div>
+                        <div onclick="openMyMachineryOrders()" class="text-center cursor-pointer card-hover p-3 rounded-lg">
+                            <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                <i class="fas fa-list text-purple-600 text-lg"></i>
+                            </div>
+                            <p class="text-sm text-gray-600">我的订单</p>
+                        </div>
+                        <div onclick="openMachineryMap()" class="text-center cursor-pointer card-hover p-3 rounded-lg">
+                            <div class="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center mx-auto mb-2">
+                                <i class="fas fa-map text-red-600 text-lg"></i>
+                            </div>
+                            <p class="text-sm text-gray-600">附近农机</p>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <button onclick="openMachineryShop(event)" class="w-full bg-green-600 text-white py-2 rounded-lg text-sm font-medium">进入商城</button>
+                    </div>
+                </div>
+
+                <!-- 湘村好货 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden cursor-pointer" onclick="openXiangcunGoods(event)">
+                    <div class="bg-orange-50 p-4 border-b border-orange-100">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-orange-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-apple-alt text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">湘村好货</h3>
+                                <p class="text-sm text-gray-600">优质农产品，产地直发</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="bg-gray-50 rounded-lg p-3">
+                                <div class="w-16 h-16 bg-green-100 rounded-lg mx-auto mb-2 flex items-center justify-center">
+                                    <i class="fas fa-seedling text-green-600 text-2xl"></i>
+                                </div>
+                                <h4 class="font-medium text-sm text-center mb-1">有机蔬菜</h4>
+                                <p class="text-xs text-gray-500 text-center">¥5.8/斤</p>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-3">
+                                <div class="w-16 h-16 bg-yellow-100 rounded-lg mx-auto mb-2 flex items-center justify-center">
+                                    <i class="fas fa-apple-alt text-yellow-600 text-2xl"></i>
+                                </div>
+                                <h4 class="font-medium text-sm text-center mb-1">新鲜水果</h4>
+                                <p class="text-xs text-gray-500 text-center">¥8.5/斤</p>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-3">
+                                <div class="w-16 h-16 bg-orange-100 rounded-lg mx-auto mb-2 flex items-center justify-center">
+                                    <i class="fas fa-egg text-orange-600 text-2xl"></i>
+                                </div>
+                                <h4 class="font-medium text-sm text-center mb-1">土鸡蛋</h4>
+                                <p class="text-xs text-gray-500 text-center">¥1.2/个</p>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-3">
+                                <div class="w-16 h-16 bg-red-100 rounded-lg mx-auto mb-2 flex items-center justify-center">
+                                    <i class="fas fa-fish text-red-600 text-2xl"></i>
+                                </div>
+                                <h4 class="font-medium text-sm text-center mb-1">淡水鱼</h4>
+                                <p class="text-xs text-gray-500 text-center">¥15.8/斤</p>
+                            </div>
+                        </div>
+                        <button onclick="openXiangcunGoods()" class="w-full bg-orange-600 text-white py-2 rounded-lg text-sm font-medium">
+                            查看更多
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 补贴申报 -->
+                <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+                    <div class="bg-red-50 p-4 border-b border-red-100">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-10 h-10 bg-red-600 rounded-xl flex items-center justify-center">
+                                <i class="fas fa-file-invoice-dollar text-white"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">补贴申报</h3>
+                                <p class="text-sm text-gray-600">农业补贴，一键申报</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 space-y-3">
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-seedling text-green-600 text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">种粮补贴</p>
+                                    <p class="text-xs text-gray-500">2024年第一批</p>
+                                </div>
+                            </div>
+                            <button onclick="applySubsidy('种粮补贴')" class="bg-green-600 text-white px-3 py-1 rounded text-xs">
+                                申报
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-tractor text-blue-600 text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">农机购置补贴</p>
+                                    <p class="text-xs text-gray-500">最高补贴30%</p>
+                                </div>
+                            </div>
+                            <button onclick="applySubsidy('农机购置补贴')" class="bg-blue-600 text-white px-3 py-1 rounded text-xs">
+                                申报
+                            </button>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+                                    <i class="fas fa-leaf text-orange-600 text-sm"></i>
+                                </div>
+                                <div>
+                                    <p class="font-medium text-sm">有机肥补贴</p>
+                                    <p class="text-xs text-gray-500">绿色生态种植</p>
+                                </div>
+                            </div>
+                            <button onclick="applySubsidy('有机肥补贴')" class="bg-orange-600 text-white px-3 py-1 rounded text-xs">
+                                申报
+                            </button>
+                        </div>
+                    </div>
+                    <div class="px-4 pb-4">
+                        <button onclick="openSubsidyCenter()" class="w-full bg-red-600 text-white py-2 rounded-lg text-sm font-medium">
+                            补贴中心
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分类页面 -->
+        <div id="categoryPage" class="page-content">
+            <div class="p-4">
+                <h2 class="text-lg font-bold text-gray-800 mb-4">商品分类</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+                        <div class="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-seedling text-green-600 text-xl"></i>
+                        </div>
+                        <h3 class="font-medium text-center text-sm">化肥</h3>
+                        <p class="text-xs text-gray-500 text-center mt-1">复合肥、尿素等</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+                        <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-bug text-blue-600 text-xl"></i>
+                        </div>
+                        <h3 class="font-medium text-center text-sm">农药</h3>
+                        <p class="text-xs text-gray-500 text-center mt-1">杀虫剂、除草剂等</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+                        <div class="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-seedling text-yellow-600 text-xl"></i>
+                        </div>
+                        <h3 class="font-medium text-center text-sm">种子</h3>
+                        <p class="text-xs text-gray-500 text-center mt-1">水稻、玉米种子</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+                        <div class="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-tools text-purple-600 text-xl"></i>
+                        </div>
+                        <h3 class="font-medium text-center text-sm">农具</h3>
+                        <p class="text-xs text-gray-500 text-center mt-1">锄头、镰刀等</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 购物车页面 -->
+        <div id="cartPage" class="page-content">
+            <div class="p-4">
+                <h2 class="text-lg font-bold text-gray-800 mb-4">购物车</h2>
+                <div class="space-y-4">
+                    <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-16 h-16 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-seedling text-green-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-medium text-sm">复合肥 15-15-15</h3>
+                                <p class="text-xs text-gray-500">50kg/袋</p>
+                                <p class="text-sm font-medium text-red-600">¥125.00</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button class="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-minus text-xs"></i>
+                                </button>
+                                <span class="text-sm font-medium">2</span>
+                                <button class="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-bug text-blue-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-medium text-sm">高效氯氟氰菊酯</h3>
+                                <p class="text-xs text-gray-500">500ml/瓶</p>
+                                <p class="text-sm font-medium text-red-600">¥68.00</p>
+                            </div>
+                            <div class="flex items-center space-x-2">
+                                <button class="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-minus text-xs"></i>
+                                </button>
+                                <span class="text-sm font-medium">1</span>
+                                <button class="w-6 h-6 bg-gray-200 rounded-full flex items-center justify-center">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+                    <div class="flex justify-between items-center mb-4">
+                        <span class="font-medium">总计</span>
+                        <span class="text-lg font-bold text-red-600">¥318.00</span>
+                    </div>
+                    <button onclick="submitOrder()" class="w-full bg-green-600 text-white py-3 rounded-lg font-medium">
+                        提交订单
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 订单页面 -->
+        <div id="ordersPage" class="page-content">
+            <div class="p-4">
+                <h2 class="text-lg font-bold text-gray-800 mb-4">我的订单</h2>
+                <div class="space-y-4">
+                    <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm text-gray-500">订单号：#20241114001</span>
+                            <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">待发货</span>
+                        </div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-seedling text-green-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-medium text-sm">复合肥 15-15-15</h3>
+                                <p class="text-xs text-gray-500">50kg × 2袋</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-medium">¥250.00</p>
+                                <p class="text-xs text-gray-500">共2件商品</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="flex-1 bg-gray-100 text-gray-600 py-2 rounded-lg text-sm">查看详情</button>
+                            <button class="flex-1 bg-blue-600 text-white py-2 rounded-lg text-sm">联系客服</button>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-lg p-4 shadow-sm border border-gray-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-sm text-gray-500">订单号：#20241113002</span>
+                            <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">已完成</span>
+                        </div>
+                        <div class="flex items-center space-x-3 mb-3">
+                            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-bug text-blue-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-medium text-sm">高效氯氟氰菊酯</h3>
+                                <p class="text-xs text-gray-500">500ml × 1瓶</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm font-medium">¥68.00</p>
+                                <p class="text-xs text-gray-500">共1件商品</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="flex-1 bg-gray-100 text-gray-600 py-2 rounded-lg text-sm">再次购买</button>
+                            <button class="flex-1 bg-orange-600 text-white py-2 rounded-lg text-sm">评价订单</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 个人中心页面 -->
+        <div id="profilePage" class="page-content">
+            <div class="bg-gradient-to-r from-green-500 to-green-600 p-6 text-white">
+                <div class="flex items-center space-x-4">
+                    <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-2xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-bold">张农户</h2>
+                        <p class="text-green-100 text-sm">认证农户 · 金牌会员</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-3 gap-4 mt-6 text-center">
+                    <div>
+                        <div class="text-2xl font-bold cursor-pointer" id="summaryOrders" onclick="openOrdersDetail()">12</div>
+                        <div class="text-green-100 text-xs">本月订单</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold cursor-pointer" id="summarySpend" onclick="openSpendDetail()">¥2,580</div>
+                        <div class="text-green-100 text-xs">本月消费</div>
+                    </div>
+                    <div>
+                        <div class="text-2xl font-bold cursor-pointer" id="pointsBalance" onclick="openPointsDetail()">1250</div>
+                        <div class="text-green-100 text-xs">积分余额</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 space-y-4">
+                <!-- 功能菜单 -->
+                <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="p-4 space-y-3">
+                        <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openMyProfile()">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-user-circle text-blue-600"></i>
+                                <span class="text-sm">个人信息</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                        <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openMyOrders()">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-clipboard-list text-green-600"></i>
+                                <span class="text-sm">我的订单</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                        <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openMyCoupons()">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-ticket-alt text-orange-600"></i>
+                                <span class="text-sm">优惠券</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                        <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openMyPoints()">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-coins text-yellow-600"></i>
+                                <span class="text-sm">积分商城</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                        <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openSettings()">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-cog text-gray-600"></i>
+                                <span class="text-sm">设置</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 客户服务 -->
+                <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="p-4 space-y-3">
+                        <div class="flex items-center justify-between py-2 cursor-pointer" onclick="showCustomerService()">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-headset text-blue-600"></i>
+                                <span class="text-sm">联系客服</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                        <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openHelpCenter()">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-question-circle text-green-600"></i>
+                                <span class="text-sm">帮助中心</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                        <div class="flex items-center justify-between py-2 cursor-pointer" onclick="openFeedback()">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-comment text-orange-600"></i>
+                                <span class="text-sm">意见反馈</span>
+                            </div>
+                            <i class="fas fa-chevron-right text-gray-400 text-sm"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 退出登录 -->
+                <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                    <div class="p-4">
+                        <button onclick="logout()" class="w-full text-red-600 py-2 text-sm font-medium">
+                            退出登录
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部导航栏 -->
+        <div class="bottom-nav">
+            <div class="max-w-md mx-auto">
+                <div class="flex">
+                    <div class="nav-item active" onclick="switchTab(event,'home')">
+                        <i class="fas fa-home text-lg mb-1"></i>
+                        <span class="text-xs">首页</span>
+                    </div>
+                    <div class="nav-item" onclick="switchTab(event,'category')">
+                        <i class="fas fa-th-large text-lg mb-1"></i>
+                        <span class="text-xs">分类</span>
+                    </div>
+                    <div class="nav-item" onclick="switchTab(event,'cart')">
+                        <i class="fas fa-shopping-cart text-lg mb-1"></i>
+                        <span class="text-xs">购物车</span>
+                        <span id="cartBadge" class="bg-red-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center absolute -mt-1">3</span>
+                    </div>
+                    <div class="nav-item" onclick="switchTab(event,'orders')">
+                        <i class="fas fa-clipboard-list text-lg mb-1"></i>
+                        <span class="text-xs">订单</span>
+                    </div>
+                    <div class="nav-item" onclick="switchTab(event,'profile')">
+                        <i class="fas fa-user text-lg mb-1"></i>
+                        <span class="text-xs">我的</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 农机服务模态框 -->
+    <div id="machineryModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg">农机服务</h3>
+                <button onclick="closeModal('machineryModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-medium mb-2">发布农机需求</h4>
+                    <p class="text-sm text-gray-600 mb-3">告诉平台您需要什么农机服务</p>
+                    <button onclick="publishMachineryNeed()" class="w-full bg-blue-600 text-white py-2 rounded-lg text-sm">
+                        立即发布
+                    </button>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-medium mb-2">查找农机服务</h4>
+                    <p class="text-sm text-gray-600 mb-3">浏览附近的农机服务</p>
+                    <button onclick="searchMachinery()" class="w-full bg-green-600 text-white py-2 rounded-lg text-sm">
+                        查找服务
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 发布需求模态框 -->
+    <div id="publishNeedModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg">发布农机需求</h3>
+                <button onclick="closeModal('publishNeedModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="machineryNeedForm" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">服务类型</label>
+                    <select class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                        <option>耕地作业</option>
+                        <option>播种作业</option>
+                        <option>收割作业</option>
+                        <option>植保作业</option>
+                        <option>运输服务</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">作业面积</label>
+                    <input type="text" placeholder="请输入作业面积（亩）" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">期望时间</label>
+                    <input type="date" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">联系电话</label>
+                    <input type="tel" placeholder="请输入联系电话" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">备注信息</label>
+                    <textarea placeholder="请输入其他需求说明" rows="3" class="w-full border border-gray-300 rounded-lg px-3 py-2"></textarea>
+                </div>
+                <button type="button" onclick="submitMachineryNeed()" class="w-full bg-green-600 text-white py-3 rounded-lg font-medium">
+                    发布需求
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 需求发布成功提示 -->
+    <div id="needSuccessModal" class="modal">
+        <div class="modal-content">
+            <div class="space-y-4 text-center">
+                <div class="text-green-600 text-2xl font-bold">发布成功</div>
+                <div class="text-sm text-gray-600">平台已收到您的需求，将尽快为您匹配服务商</div>
+                <button onclick="closeModal('needSuccessModal')" class="w-full bg-green-600 text-white py-2 rounded-lg text-sm">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 商品列表模态框 -->
+    <div id="productListModal" class="modal">
+        <div class="modal-content">
+            <div class="pl-head">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-lg">农资商城</h3>
+                    <button onclick="closeModal('productListModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input id="plSearch" type="text" placeholder="搜索商品/规格" class="flex-1 border border-gray-300 rounded px-3 py-2">
+                    <button id="plReset" class="bg-gray-200 text-gray-700 px-3 py-2 rounded text-sm">重置</button>
+                </div>
+            </div>
+            <div id="productWaterfall" class="waterfall"></div>
+            <div id="plEnd" class="text-center text-xs text-gray-500 mt-2" style="display:none">没有更多了</div>
+        </div>
+    </div>
+
+    <!-- 商品详情模态框 -->
+    <div id="productDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg" data-f="name">商品详情</h3>
+                <button onclick="closeModal('productDetailModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button>
+            </div>
+            <img data-f="img" src="" alt="" class="w-full h-40 object-cover rounded mb-3">
+            <div class="text-sm text-gray-600 mb-2">规格：详见标签说明</div>
+            <div class="text-lg font-bold text-red-600 mb-3" data-f="price">¥0.00</div>
+            <button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="addToCart()">加入购物车</button>
+        </div>
+    </div>
+
+    <!-- 湘村好货模态框 -->
+    <div id="xiangcunGoodsModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">湘村好货</h3><button onclick="closeModal('xiangcunGoodsModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="bg-gray-50 rounded-lg p-3 text-center">
+                    <img src="resources/crop-tech.jpg" alt="有机蔬菜" class="w-full h-24 object-cover rounded mb-2">
+                    <div class="text-sm font-medium">有机蔬菜</div><div class="text-xs text-gray-500">¥5.8/斤</div>
+                </div>
+                <div class="bg-gray-50 rounded-lg p-3 text-center">
+                    <img src="resources/pesticide-product-1.jpg" alt="新鲜水果" class="w-full h-24 object-cover rounded mb-2">
+                    <div class="text-sm font-medium">新鲜水果</div><div class="text-xs text-gray-500">¥8.5/斤</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 湘村好货瀑布流商城 -->
+    <div id="xiangcunShopModal" class="modal">
+        <div class="modal-content">
+            <div class="pl-head">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-lg">湘村好货</h3>
+                    <button onclick="closeModal('xiangcunShopModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input id="xcSearch" type="text" placeholder="搜索土特产/地区" class="flex-1 border border-gray-300 rounded px-3 py-2">
+                    <button id="xcReset" class="bg-gray-200 text-gray-700 px-3 py-2 rounded text-sm">重置</button>
+                </div>
+            </div>
+            <div id="xiangcunWaterfall" class="waterfall"></div>
+            <div id="xcEnd" class="text-center text-xs text-gray-500 mt-2" style="display:none">没有更多了</div>
+        </div>
+    </div>
+
+    <!-- 农机服务列表模态框 -->
+    <div id="machineryListModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">附近农机服务</h3><button onclick="closeModal('machineryListModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <div class="space-y-3">
+                <div class="p-3 bg-white rounded border border-gray-200">
+                    <div class="flex items-center space-x-3">
+                        <img src="resources/machine-1.jpg" alt="大型收割机" class="w-16 h-16 object-cover rounded">
+                        <div class="flex-1"><div class="font-medium text-sm">大型收割机 · 王师傅</div><div class="text-xs text-gray-500">120元/亩 · 2km</div></div>
+                        <button class="bg-green-600 text-white px-3 py-1 rounded text-xs">预约</button>
+                    </div>
+                </div>
+                <div class="p-3 bg-white rounded border border-gray-200">
+                    <div class="flex items-center space-x-3">
+                        <img src="resources/machine-2.jpg" alt="中型收割机" class="w-16 h-16 object-cover rounded">
+                        <div class="flex-1"><div class="font-medium text-sm">中型收割机 · 李师傅</div><div class="text-xs text-gray-500">100元/亩 · 3.5km</div></div>
+                        <button class="bg-green-600 text-white px-3 py-1 rounded text-xs">预约</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 我的农机订单模态框 -->
+    <div id="machineryOrdersModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">我的农机订单</h3><button onclick="closeModal('machineryOrdersModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <div class="space-y-3">
+                <div class="p-3 bg-white rounded border border-gray-200">
+                    <div class="flex items-center justify-between"><div class="text-sm">土地耕整 · 30亩</div><span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">待服务</span></div>
+                    <div class="text-xs text-gray-500">机手：王师傅 · 预计明天</div>
+                </div>
+                <div class="p-3 bg-white rounded border border-gray-200">
+                    <div class="flex items-center justify-between"><div class="text-sm">水稻收割 · 50亩</div><span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">已完成</span></div>
+                    <div class="text-xs text-gray-500">机手：李师傅 · 昨天</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 农机服务商城模态 -->
+    <div id="machineryShopModal" class="modal">
+        <div class="modal-content">
+            <div class="pl-head">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-lg">农机服务</h3>
+                    <button onclick="closeModal('machineryShopModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input id="msSearch" type="text" placeholder="搜索服务/类型" class="flex-1 border border-gray-300 rounded px-3 py-2">
+                    <button id="msReset" class="bg-gray-200 text-gray-700 px-3 py-2 rounded text-sm">重置</button>
+                </div>
+            </div>
+            <div id="machineryWaterfall" class="waterfall"></div>
+            <div id="msEnd" class="text-center text-xs text-gray-500 mt-2" style="display:none">没有更多了</div>
+        </div>
+    </div>
+
+    <!-- 农机服务详情与预约提示 -->
+    <div id="serviceDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg" data-s="name">服务详情</h3>
+                <button onclick="closeModal('serviceDetailModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button>
+            </div>
+            <img data-s="img" src="" alt="" class="w-full h-40 object-cover rounded mb-3">
+            <div class="text-sm text-gray-600 mb-2" data-s="spec">服务说明</div>
+            <div class="text-lg font-bold text-red-600 mb-3" data-s="price">¥0.00</div>
+            <button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="msBook()">预约服务</button>
+        </div>
+    </div>
+    <div id="msBookSuccessModal" class="modal">
+        <div class="modal-content">
+            <div class="text-center space-y-3"><div class="text-green-600 text-2xl font-bold">预约成功</div><div class="text-xs text-gray-500">平台将尽快与您确认作业时间</div><button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="closeModal('msBookSuccessModal')">我知道了</button></div>
+        </div>
+    </div>
+
+    <!-- 农机地图模态框 -->
+    <div id="machineryMapModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">附近农机</h3><button onclick="closeModal('machineryMapModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <img src="resources/service-station.jpg" alt="服务站点地图" class="w-full h-48 object-cover rounded" onerror="this.style.display='none'">
+            <div class="text-xs text-gray-500 mt-2">示意图：标记附近服务站与农机可用情况</div>
+        </div>
+    </div>
+
+    <!-- 补贴中心模态框 -->
+    <div id="subsidyCenterModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">补贴中心</h3><button onclick="closeModal('subsidyCenterModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <div class="space-y-3">
+                <div class="p-3 bg-white rounded border border-gray-200">
+                    <div class="flex items-center justify-between"><div class="text-sm">种粮补贴</div><span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">审核中</span></div>
+                    <div class="text-xs text-gray-500">提交时间：2024-11-12</div>
+                </div>
+                <div class="p-3 bg-white rounded border border-gray-200">
+                    <div class="flex items-center justify-between"><div class="text-sm">有机肥补贴</div><span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">已发放</span></div>
+                    <div class="text-xs text-gray-500">到账时间：2024-11-10</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 个人信息模态框 -->
+    <div id="profileInfoModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">个人信息</h3><button onclick="closeModal('profileInfoModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <div class="space-y-3">
+                <div class="flex items-center space-x-3"><i class="fas fa-user-circle text-blue-600"></i><input class="flex-1 border border-gray-300 rounded px-3 py-2" placeholder="昵称：张农户"></div>
+                <div class="flex items-center space-x-3"><i class="fas fa-phone text-green-600"></i><input class="flex-1 border border-gray-300 rounded px-3 py-2" placeholder="电话：138****8888"></div>
+                <div class="flex items-center space-x-3"><i class="fas fa-map-marker-alt text-red-600"></i><input class="flex-1 border border-gray-300 rounded px-3 py-2" placeholder="地址：长沙市芙蓉区"></div>
+                <button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="closeModal('profileInfoModal')">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 优惠券模态框 -->
+    <div id="couponsModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">我的优惠券</h3><button onclick="closeModal('couponsModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <div class="space-y-3">
+                <div class="p-3 bg-green-50 rounded border border-green-100 flex items-center justify-between"><div><div class="font-medium text-sm">¥20 满100可用</div><div class="text-xs text-gray-600">有效期：2024-12-31</div></div><button class="bg-green-600 text-white px-3 py-1 rounded text-xs">使用</button></div>
+                <div class="p-3 bg-blue-50 rounded border border-blue-100 flex items-center justify-between"><div><div class="font-medium text-sm">运费券 · 免费</div><div class="text-xs text-gray-600">有效期：2024-12-15</div></div><button class="bg-blue-600 text-white px-3 py-1 rounded text-xs">使用</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 积分商城（瀑布流） -->
+    <div id="pointsModal" class="modal">
+        <div class="modal-content">
+            <div class="pl-head">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="font-bold text-lg">积分商城</h3>
+                    <div class="flex items-center space-x-3">
+                        <div class="text-sm text-gray-600">当前积分：<span id="ptBalance">0</span></div>
+                        <button onclick="closeModal('pointsModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <input id="ptSearch" type="text" placeholder="搜索可兑换商品" class="flex-1 border border-gray-300 rounded px-3 py-2">
+                    <button id="ptReset" class="bg-gray-200 text-gray-700 px-3 py-2 rounded text-sm">重置</button>
+                </div>
+            </div>
+            <div id="pointsWaterfall" class="waterfall"></div>
+            <div id="ptEnd" class="text-center text-xs text-gray-500 mt-2" style="display:none">没有更多了</div>
+        </div>
+    </div>
+
+    <!-- 设置模态框 -->
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">设置</h3><button onclick="closeModal('settingsModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <div class="space-y-3">
+                <label class="flex items-center justify-between"><span class="text-sm">通知提醒</span><input type="checkbox" checked></label>
+                <label class="flex items-center justify-between"><span class="text-sm">隐私保护</span><input type="checkbox" checked></label>
+                <button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="closeModal('settingsModal')">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 帮助中心模态框 -->
+    <div id="helpCenterModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">帮助中心</h3><button onclick="closeModal('helpCenterModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <div class="space-y-3">
+                <div class="p-3 bg-gray-50 rounded"><div class="font-medium text-sm">如何下单？</div><div class="text-xs text-gray-600">选择商品后点击“加入购物车”并在购物车提交订单。</div></div>
+                <div class="p-3 bg-gray-50 rounded"><div class="font-medium text-sm">如何申请补贴？</div><div class="text-xs text-gray-600">在首页“补贴申报”选择补贴类型，填写信息后提交。</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 意见反馈模态框 -->
+    <div id="feedbackModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">意见反馈</h3><button onclick="closeModal('feedbackModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <div class="space-y-3">
+                <input class="w-full border border-gray-300 rounded px-3 py-2" placeholder="您的联系方式">
+                <textarea class="w-full border border-gray-300 rounded px-3 py-2" rows="3" placeholder="请输入反馈内容"></textarea>
+                <button class="w-full bg-green-600 text-white py-2 rounded text-sm" onclick="submitFeedback()">提交</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="feedbackSuccessModal" class="modal">
+        <div class="modal-content">
+            <div class="space-y-4 text-center"><div class="text-green-600 text-2xl font-bold">提交成功</div><div class="text-sm text-gray-600">感谢您的反馈，平台将尽快处理</div><button onclick="closeModal('feedbackSuccessModal')" class="w-full bg-green-600 text-white py-2 rounded text-sm">我知道了</button></div>
+        </div>
+    </div>
+
+    <!-- 智能客服模态框 -->
+    <div id="chatbotModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-2"><h3 class="font-bold text-lg">智能客服</h3><button onclick="closeModal('chatbotModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <div id="chatLog" class="h-56 overflow-y-auto bg-gray-50 rounded p-2 mb-2"></div>
+            <div class="flex space-x-2"><input id="chatInput" class="flex-1 border border-gray-300 rounded px-3 py-2" placeholder="请输入咨询内容"><button id="chatSendBtn" class="bg-green-600 text-white px-4 rounded">发送</button></div>
+        </div>
+    </div>
+
+    <!-- 人工客服模态框 -->
+    <div id="humanServiceModal" class="modal">
+        <div class="modal-content">
+            <div class="space-y-4 text-center"><div class="text-lg font-bold">人工客服</div><div class="text-sm text-gray-600">工作日 9:00-18:00</div><div class="text-sm">热线：400-888-9999</div><button onclick="closeModal('humanServiceModal')" class="w-full bg-green-600 text-white py-2 rounded text-sm">我知道了</button></div>
+        </div>
+    </div>
+
+    <!-- 订单/消费/积分 明细子页面 -->
+    <div id="ordersDetailPage" class="subpage">
+        <div class="sub-header"><div class="sub-back" onclick="goBackSub()"><i class="fas fa-chevron-left"></i><span>返回</span></div><div class="sub-title">本月订单明细</div></div>
+        <div id="ordersDetailListPage" class="p-4 space-y-2"></div>
+    </div>
+    <div id="spendDetailPage" class="subpage">
+        <div class="sub-header"><div class="sub-back" onclick="goBackSub()"><i class="fas fa-chevron-left"></i><span>返回</span></div><div class="sub-title">本月消费明细</div></div>
+        <div id="spendDetailListPage" class="p-4 space-y-2"></div>
+    </div>
+    <div id="pointsDetailPage" class="subpage">
+        <div class="sub-header"><div class="sub-back" onclick="goBackSub()"><i class="fas fa-chevron-left"></i><span>返回</span></div><div class="sub-title">积分明细</div></div>
+        <div class="p-4 space-y-4">
+            <div><div class="font-medium mb-2">获取记录</div><div id="pointsEarnListPage" class="space-y-2"></div></div>
+            <div><div class="font-medium mb-2">消费记录</div><div id="pointsUseListPage" class="space-y-2"></div></div>
+        </div>
+    </div>
+    <div id="myOrdersPage" class="subpage">
+        <div class="sub-header"><div class="sub-back" onclick="goBackSub()"><i class="fas fa-chevron-left"></i><span>返回</span></div><div class="sub-title">我的订单</div></div>
+        <div class="sub-layout">
+            <div class="sub-sider">
+                <div id="moSiderAll" class="sider-item active" onclick="moSetStatus('')">全部</div>
+                <div id="moSiderPaid" class="sider-item" onclick="moSetStatus('已付款')">已付款</div>
+                <div id="moSiderShip" class="sider-item" onclick="moSetStatus('待发货')">待发货</div>
+                <div id="moSiderDone" class="sider-item" onclick="moSetStatus('已完成')">已完成</div>
+            </div>
+            <div class="sub-main">
+                <div class="pl-head"><div class="p-3 flex items-center space-x-2"><input id="moSearch" type="text" placeholder="搜索订单/商品" class="flex-1 border border-gray-300 rounded px-3 py-2"><select id="moStatus" class="border border-gray-300 rounded px-2 py-2 text-sm"><option value="">全部</option><option value="已完成">已完成</option><option value="待发货">待发货</option><option value="已付款">已付款</option></select><button id="moReset" class="bg-gray-200 text-gray-700 px-3 py-2 rounded text-sm">重置</button></div></div>
+                <div id="myOrdersListPage" class="p-4 space-y-2"></div>
+                <div id="moEnd" class="text-center text-xs text-gray-500 mt-2" style="display:none">没有更多了</div>
+            </div>
+        </div>
+    </div>
+    <!-- 投诉模态框 -->
+    <div id="complaintModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4"><h3 class="font-bold text-lg">投诉建议</h3><button onclick="closeModal('complaintModal')" class="text-gray-500 hover:text-gray-700"><i class="fas fa-times"></i></button></div>
+            <div class="space-y-3"><input class="w-full border border-gray-300 rounded px-3 py-2" placeholder="主题"><textarea class="w-full border border-gray-300 rounded px-3 py-2" rows="3" placeholder="描述具体情况"></textarea><button class="w-full bg-orange-600 text-white py-2 rounded text-sm" onclick="submitComplaint()">提交投诉</button></div>
+        </div>
+    </div>
+    <div id="complaintSuccessModal" class="modal">
+        <div class="modal-content">
+            <div class="space-y-4 text-center"><div class="text-orange-600 text-2xl font-bold">已提交</div><div class="text-sm text-gray-600">平台客服将介入处理并反馈结果</div><button onclick="closeModal('complaintSuccessModal')" class="w-full bg-orange-600 text-white py-2 rounded text-sm">我知道了</button></div>
+        </div>
+    </div>
+
+    <!-- 补贴申报模态框 -->
+    <div id="subsidyModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg">补贴申报</h3>
+                <button onclick="closeModal('subsidyModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div id="subsidyContent" class="space-y-4">
+                <!-- 动态内容 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 客户服务模态框 -->
+    <div id="customerServiceModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="font-bold text-lg">客户服务</h3>
+                <button onclick="closeModal('customerServiceModal')" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div class="bg-blue-50 rounded-lg p-4">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-robot text-white text-sm"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-medium">智能客服</h4>
+                            <p class="text-xs text-gray-600">24小时在线解答</p>
+                        </div>
+                    </div>
+                    <button onclick="openChatbot()" class="w-full bg-blue-600 text-white py-2 rounded-lg text-sm">
+                        开始咨询
+                    </button>
+                </div>
+                <div class="bg-green-50 rounded-lg p-4">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <div class="w-8 h-8 bg-green-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-user text-white text-sm"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-medium">人工客服</h4>
+                            <p class="text-xs text-gray-600">工作日9:00-18:00</p>
+                        </div>
+                    </div>
+                    <button onclick="callHumanService()" class="w-full bg-green-600 text-white py-2 rounded-lg text-sm">
+                        联系客服
+                    </button>
+                </div>
+                <div class="bg-orange-50 rounded-lg p-4">
+                    <div class="flex items-center space-x-3 mb-3">
+                        <div class="w-8 h-8 bg-orange-600 rounded-full flex items-center justify-center">
+                            <i class="fas fa-exclamation-triangle text-white text-sm"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-medium">投诉建议</h4>
+                            <p class="text-xs text-gray-600">平台介入处理</p>
+                        </div>
+                    </div>
+                    <button onclick="openComplaint()" class="w-full bg-orange-600 text-white py-2 rounded-lg text-sm">
+                        提交投诉
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 页面切换功能
+        function switchTab(evt, tabName) {
+            // 隐藏所有页面内容
+            document.querySelectorAll('.page-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // 移除所有导航项的活跃状态
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 显示选中的页面内容
+            document.getElementById(tabName + 'Page').classList.add('active');
+            
+            // 设置对应导航项为活跃状态
+            if(evt&&evt.currentTarget){evt.currentTarget.classList.add('active');}
+        }
+
+        // 农机服务功能
+        function openMachineryService() {document.getElementById('machineryModal').classList.add('show');}
+
+        function publishMachineryNeed() {
+            closeModal('machineryModal');
+            document.getElementById('publishNeedModal').classList.add('show');
+        }
+
+        function submitMachineryNeed() {document.getElementById('needSuccessModal').classList.add('show');}
+
+        function searchMachinery() {closeModal('machineryModal');document.getElementById('machineryListModal').classList.add('show');}
+
+        function openMyMachineryOrders() {document.getElementById('machineryOrdersModal').classList.add('show');}
+
+        function openMachineryMap() {document.getElementById('machineryMapModal').classList.add('show');}
+
+        // 湘村好货功能
+        var __xcData=[],__xcFiltered=[],__xcPage=0,__xcSize=8;
+        function __genSpecials(){var list=[
+            {name:'安化黑茶',spec:'湖南·益阳 安化',price:'¥58.00/盒',img:'resources/hn-anhua-black-tea.jpg'},
+            {name:'平江酱板鸭',spec:'湖南·岳阳 平江',price:'¥68.00/只',img:'resources/hn-pingjiang-duck.jpg'},
+            {name:'湘西腊肉',spec:'湖南·湘西',price:'¥78.00/斤',img:'resources/hn-xiangxi-larou.jpg'},
+            {name:'洞庭湖藕带',spec:'湖南·岳阳 洞庭湖',price:'¥25.00/包',img:'resources/hn-oudai.jpg'},
+            {name:'炎陵黄桃',spec:'湖南·株洲 炎陵',price:'¥59.00/箱',img:'resources/hn-huangtao.jpg'},
+            {name:'常德米粉',spec:'湖南·常德',price:'¥22.00/袋',img:'resources/hn-changde-mifen.jpg'},
+            {name:'长沙臭豆腐',spec:'湖南·长沙',price:'¥18.00/盒',img:'resources/hn-choudoufu.jpg'},
+            {name:'宁乡花猪肉',spec:'湖南·长沙 宁乡',price:'¥78.00/斤',img:'resources/hn-ningxiang-pork.jpg'},
+            {name:'永州血鸭',spec:'湖南·永州',price:'¥39.00/袋',img:'resources/hn-xueya.jpg'},
+            {name:'剁椒鱼头调料',spec:'湖南·湘菜经典',price:'¥26.00/瓶',img:'resources/hn-duojiao.jpg'},
+            {name:'东江鱼',spec:'湖南·郴州',price:'¥69.00/斤',img:'resources/hn-dongjiang-fish.jpg'},
+            {name:'桂东蜜桔',spec:'湖南·郴州 桂东',price:'¥49.00/箱',img:'resources/hn-miju.jpg'},
+            {name:'岳阳米酒',spec:'湖南·岳阳',price:'¥29.00/瓶',img:'resources/hn-mijiu.jpg'},
+            {name:'慈利猕猴桃',spec:'湖南·张家界 慈利',price:'¥45.00/箱',img:'resources/hn-mihoutao.jpg'},
+            {name:'会同脐橙',spec:'湖南·怀化 会同',price:'¥52.00/箱',img:'resources/hn-qicheng.jpg'},
+            {name:'洞庭银鱼',spec:'湖南·洞庭湖',price:'¥88.00/斤',img:'resources/hn-yinyu.jpg'},
+            {name:'湘潭莲子',spec:'湖南·湘潭',price:'¥36.00/袋',img:'resources/hn-lianzi.jpg'},
+            {name:'凤凰姜糖',spec:'湖南·湘西 凤凰',price:'¥28.00/袋',img:'resources/hn-jiangtang.jpg'},
+            {name:'益阳小龙虾',spec:'湖南·益阳',price:'¥98.00/箱',img:'resources/hn-xiaolongxia.jpg'},
+            {name:'浏阳蒸菜',spec:'湖南·长沙 浏阳',price:'¥35.00/份',img:'resources/hn-zhengcai.jpg'}
+        ];
+        for(var i=0;i<30;i++){list.push(list[i%list.length])}
+        return list}
+        function __xcCard(p){var d=document.createElement('div');d.className='wf-card';d.innerHTML='<img src="'+p.img+'" alt="'+p.name+'" class="w-full h-24 object-cover rounded mb-2"><div class="text-sm font-medium">'+p.name+'</div><div class="text-xs text-gray-500">'+p.spec+'</div><div class="text-sm font-semibold text-red-600">'+p.price+'</div><div class="flex space-x-2 mt-2"><button class="flex-1 bg-green-600 text-white py-1 rounded text-xs">加入购物车</button><button class="flex-1 bg-gray-200 text-gray-700 py-1 rounded text-xs">查看详情</button></div>';
+            var im=d.querySelector('img');im.onerror=function(){var ph=document.createElement('div');ph.className='w-full h-24 bg-gray-200 rounded mb-2 flex items-center justify-center text-gray-500 text-xs';ph.textContent='图片加载失败';im.replaceWith(ph)};
+            d.querySelector('button:nth-child(1)').onclick=function(){addToCart()};d.querySelector('button:nth-child(2)').onclick=function(){viewProductDetail(p.name,p.price,p.img)};return d}
+        function __xcRenderMore(){var start=__xcPage*__xcSize;var end=start+__xcSize;var chunk=__xcFiltered.slice(start,end);var box=document.getElementById('xiangcunWaterfall');chunk.forEach(function(p){box.appendChild(__xcCard(p))});__xcPage++;if(end>=__xcFiltered.length){document.getElementById('xcEnd').style.display='block'}}
+        function openXiangcunGoods(evt){if(evt&&evt.stopPropagation)evt.stopPropagation();document.querySelectorAll('.modal').forEach(function(m){m.classList.remove('show')});var m=document.getElementById('xiangcunShopModal');m.classList.add('show');__xcData=__genSpecials();__xcFiltered=__xcData.slice();__xcPage=0;document.getElementById('xiangcunWaterfall').innerHTML='';document.getElementById('xcEnd').style.display='none';__xcRenderMore();var mc=m.querySelector('.modal-content');mc.onscroll=function(){if(mc.scrollTop+mc.clientHeight>=mc.scrollHeight-10){__xcRenderMore()}};document.getElementById('xcSearch').oninput=function(){var q=this.value.trim();__xcFiltered=__xcData.filter(function(p){return p.name.includes(q)||p.spec.includes(q)});__xcPage=0;document.getElementById('xiangcunWaterfall').innerHTML='';document.getElementById('xcEnd').style.display='none';__xcRenderMore()};document.getElementById('xcReset').onclick=function(){document.getElementById('xcSearch').value='';__xcFiltered=__xcData.slice();__xcPage=0;document.getElementById('xiangcunWaterfall').innerHTML='';document.getElementById('xcEnd').style.display='none';__xcRenderMore()}}
+
+        // 补贴申报功能
+        function applySubsidy(type) {
+            document.getElementById('subsidyContent').innerHTML = `
+                <div class="bg-green-50 rounded-lg p-4 mb-4">
+                    <h4 class="font-medium text-green-800 mb-2">${type}</h4>
+                    <p class="text-sm text-green-600 mb-3">政策说明：符合条件农户均可申请</p>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">种植面积（亩）</label>
+                            <input type="number" placeholder="请输入种植面积" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">地块位置</label>
+                            <input type="text" placeholder="请输入具体位置" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">身份证</label>
+                            <input type="text" placeholder="请输入身份证号码" class="w-full border border-gray-300 rounded-lg px-3 py-2">
+                        </div>
+                    </div>
+                </div>
+                <div class="flex space-x-3">
+                    <button onclick="closeModal('subsidyModal')" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg">取消</button>
+                    <button onclick="submitSubsidy('${type}')" class="flex-1 bg-green-600 text-white py-2 rounded-lg">提交申请</button>
+                </div>
+            `;
+            document.getElementById('subsidyModal').classList.add('show');
+        }
+
+        function submitSubsidy(type) {
+            alert(`${type}申请提交成功！\n审核周期：5-7个工作日\n补贴发放：审核通过后15个工作日内到账`);
+            closeModal('subsidyModal');
+        }
+
+        function openSubsidyCenter() {document.getElementById('subsidyCenterModal').classList.add('show');}
+
+        // 客户服务功能
+        function showCustomerService() {
+            document.getElementById('customerServiceModal').classList.add('show');
+        }
+
+        function openChatbot() {closeModal('customerServiceModal');document.getElementById('chatbotModal').classList.add('show');}
+
+        function callHumanService() {closeModal('customerServiceModal');document.getElementById('humanServiceModal').classList.add('show');}
+
+        function openComplaint() {closeModal('customerServiceModal');document.getElementById('complaintModal').classList.add('show');}
+
+        // 购物车功能
+        function submitOrder() {
+            if (confirm('确认提交订单？')) {
+                alert('订单提交成功！\n订单号：#20241114003\n预计24小时内发货');
+            }
+        }
+
+        // 个人中心功能
+        function openMyProfile() {document.getElementById('profileInfoModal').classList.add('show');}
+
+        function openMyOrders() {
+            var box=document.getElementById('myOrdersListPage');
+            box.innerHTML='';
+            __moData=__moGenOrders();
+            __moFiltered=__moData.slice();
+            __moPage=0;
+            document.getElementById('moEnd').style.display='none';
+            __moRenderMore();
+            openSubPage('myOrdersPage');
+            var sp=document.getElementById('myOrdersPage');
+            sp.onscroll=function(){if(sp.scrollTop+sp.clientHeight>=sp.scrollHeight-10){__moRenderMore()}};
+            moActivateSider('');
+            document.getElementById('moSearch').oninput=function(){var q=this.value.trim();var st=document.getElementById('moStatus').value;__moFiltered=__moData.filter(function(o){var ok=(o.id.includes(q)||o.name.includes(q));if(st) ok=ok&&o.status===st;return ok});__moPage=0;box.innerHTML='';document.getElementById('moEnd').style.display='none';__moRenderMore()};
+            document.getElementById('moStatus').onchange=function(){var q=document.getElementById('moSearch').value.trim();var st=this.value;__moFiltered=__moData.filter(function(o){var ok=(o.id.includes(q)||o.name.includes(q));if(st) ok=ok&&o.status===st;return ok});__moPage=0;box.innerHTML='';document.getElementById('moEnd').style.display='none';__moRenderMore()};
+            document.getElementById('moReset').onclick=function(){document.getElementById('moSearch').value='';document.getElementById('moStatus').value='';__moFiltered=__moData.slice();__moPage=0;box.innerHTML='';document.getElementById('moEnd').style.display='none';__moRenderMore()};
+        }
+        var __moData=[],__moFiltered=[],__moPage=0,__moSize=12;
+        function __moGenOrders(){var base=[
+            {name:'复合肥 15-15-15',amount:'¥125.00',status:'已完成'},
+            {name:'氯氟氰菊酯',amount:'¥68.00',status:'待发货'},
+            {name:'杂交水稻种子',amount:'¥90.00',status:'已付款'}
+        ];var list=[];for(var i=1;i<=60;i++){var b=base[i%base.length];list.push({id:'O202511-'+String(i).padStart(3,'0'),name:b.name,amount:b.amount,status:b.status})}return list}
+        function __moRenderMore(){var start=__moPage*__moSize;var end=start+__moSize;var chunk=__moFiltered.slice(start,end);var box=document.getElementById('myOrdersListPage');chunk.forEach(function(o){var el=document.createElement('div');el.className='p-3 bg-gray-50 rounded flex justify-between';el.innerHTML='<span>'+o.id+' · '+o.name+'</span><span class="text-green-700">'+o.amount+' · '+o.status+'</span>';box.appendChild(el)});__moPage++;if(end>=__moFiltered.length){document.getElementById('moEnd').style.display='block'}}
+        function moActivateSider(status){['moSiderAll','moSiderPaid','moSiderShip','moSiderDone'].forEach(function(id){var el=document.getElementById(id);if(!el)return;el.classList.remove('active')});
+            var map={'':'moSiderAll','已付款':'moSiderPaid','待发货':'moSiderShip','已完成':'moSiderDone'};var target=document.getElementById(map[status]);if(target)target.classList.add('active')}
+        function moSetStatus(st){var sel=document.getElementById('moStatus');sel.value=st;moActivateSider(st);var q=document.getElementById('moSearch').value.trim();__moFiltered=__moData.filter(function(o){var ok=(o.id.includes(q)||o.name.includes(q));if(st) ok=ok&&o.status===st;return ok});__moPage=0;var box=document.getElementById('myOrdersListPage');box.innerHTML='';document.getElementById('moEnd').style.display='none';__moRenderMore()}
+
+        function openMyCoupons() {document.getElementById('couponsModal').classList.add('show');}
+
+        var __ptData=[],__ptFiltered=[],__ptPage=0,__ptSize=10;
+        function getPtBalance(){try{return parseInt(localStorage.getItem('demoPoints')||'1250',10)}catch(e){return 1250}}
+        function setPtBalance(v){localStorage.setItem('demoPoints',String(v));var el=document.getElementById('pointsBalance');if(el)el.textContent=String(v);var hl=document.getElementById('ptBalance');if(hl)hl.textContent=String(v)}
+        function __genPoints(){var base=[
+            {name:'手套',score:200,img:'./resources/points-gloves.jpg'},
+            {name:'口罩',score:150,img:'./resources/points-mask.jpg'},
+            {name:'雨衣',score:420,img:'./resources/points-raincoat.jpg'},
+            {name:'工作靴',score:680,img:'./resources/points-boots.jpg'},
+            {name:'遮阳帽',score:260,img:'./resources/points-hat.jpg'},
+            {name:'护目镜',score:300,img:'./resources/points-goggles.jpg'},
+            {name:'防晒霜',score:220,img:'./resources/points-sunscreen.jpg'},
+            {name:'急救包',score:520,img:'./resources/points-aidkit.jpg'},
+            {name:'背包',score:480,img:'./resources/points-backpack.jpg'},
+            {name:'水壶',score:180,img:'./resources/points-bottle.jpg'}
+        ];var list=[];for(var i=0;i<30;i++){var b=base[i%base.length];list.push({name:b.name+' '+(i+1),score:b.score,img:b.img})}return list}
+        function __ptCard(p){var d=document.createElement('div');d.className='wf-card';d.innerHTML='<img src="'+p.img+'" alt="'+p.name+'" class="w-full h-24 object-cover rounded mb-2"><div class="text-sm font-medium">'+p.name+'</div><div class="text-xs text-gray-500">'+p.score+'积分</div><div class="flex space-x-2 mt-2"><button class="flex-1 bg-green-600 text-white py-1 rounded text-xs">兑换</button></div>';
+            var im=d.querySelector('img');im.onerror=function(){var svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400"><rect width="100%" height="100%" fill="#f3f4f6"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="26" fill="#6b7280">'+p.name+'</text></svg>';im.src='data:image/svg+xml;utf8,'+encodeURIComponent(svg)};
+            d.querySelector('button').onclick=function(){var bal=getPtBalance();if(bal<p.score){alert('积分不足，当前积分：'+bal);return}setPtBalance(bal-p.score);logPointsUse(p.name,p.score);alert('已兑换：'+p.name+'（'+p.score+'积分）')};return d}
+        function __ptRenderMore(){var start=__ptPage*__ptSize;var end=start+__ptSize;var chunk=__ptFiltered.slice(start,end);var box=document.getElementById('pointsWaterfall');chunk.forEach(function(p){box.appendChild(__ptCard(p))});__ptPage++;if(end>=__ptFiltered.length){document.getElementById('ptEnd').style.display='block'}}
+        function openMyPoints(){var m=document.getElementById('pointsModal');document.querySelectorAll('.modal').forEach(function(mm){mm.classList.remove('show')});m.classList.add('show');setPtBalance(getPtBalance());__ptData=__genPoints();__ptFiltered=__ptData.slice();__ptPage=0;document.getElementById('pointsWaterfall').innerHTML='';document.getElementById('ptEnd').style.display='none';__ptRenderMore();var mc=m.querySelector('.modal-content');mc.onscroll=function(){if(mc.scrollTop+mc.clientHeight>=mc.scrollHeight-10){__ptRenderMore()}};document.getElementById('ptSearch').oninput=function(){var q=this.value.trim();__ptFiltered=__ptData.filter(function(p){return p.name.includes(q)});__ptPage=0;document.getElementById('pointsWaterfall').innerHTML='';document.getElementById('ptEnd').style.display='none';__ptRenderMore()};document.getElementById('ptReset').onclick=function(){document.getElementById('ptSearch').value='';__ptFiltered=__ptData.slice();__ptPage=0;document.getElementById('pointsWaterfall').innerHTML='';document.getElementById('ptEnd').style.display='none';__ptRenderMore()}}
+        document.addEventListener('DOMContentLoaded',function(){setPtBalance(getPtBalance())})
+        
+
+        function openSettings() {document.getElementById('settingsModal').classList.add('show');}
+
+        function openHelpCenter() {document.getElementById('helpCenterModal').classList.add('show');}
+
+        function openFeedback() {document.getElementById('feedbackModal').classList.add('show');}
+
+        function logout() {
+            if (confirm('确认退出登录？')) {
+                alert('已退出登录');
+            }
+        }
+
+        // 其他功能
+        var __plData=[];var __plPage=0;var __plSize=8;var __plFiltered=[];
+        function __genProducts(){var base=[{name:'复合肥 15-15-15',spec:'50kg/袋',price:'¥125.00',img:'resources/fertilizer-product-1.jpg'},{name:'氯氟氰菊酯',spec:'500ml/瓶',price:'¥68.00',img:'resources/pesticide-product-1.jpg'},{name:'杂交水稻种子',spec:'1kg/袋',price:'¥45.00',img:'resources/seeds-product-1.jpg'}];var list=[];for(var i=0;i<30;i++){var b=base[i%base.length];list.push({name:b.name+' '+(i+1),spec:b.spec,price:b.price,img:b.img})}return list}
+        function openProductList(evt){if(evt&&evt.stopPropagation)evt.stopPropagation();document.querySelectorAll('.modal').forEach(function(m){m.classList.remove('show')});var m=document.getElementById('productListModal');m.classList.add('show');__plData=__genProducts();__plFiltered=__plData.slice();__plPage=0;document.getElementById('productWaterfall').innerHTML='';document.getElementById('plEnd').style.display='none';__plRenderMore();var mc=m.querySelector('.modal-content');mc.onscroll=function(){if(mc.scrollTop+mc.clientHeight>=mc.scrollHeight-10){__plRenderMore()}};document.getElementById('plSearch').oninput=function(){var q=this.value.trim();__plFiltered=__plData.filter(function(p){return p.name.includes(q)||p.spec.includes(q)});__plPage=0;document.getElementById('productWaterfall').innerHTML='';document.getElementById('plEnd').style.display='none';__plRenderMore()};document.getElementById('plReset').onclick=function(){document.getElementById('plSearch').value='';__plFiltered=__plData.slice();__plPage=0;document.getElementById('productWaterfall').innerHTML='';document.getElementById('plEnd').style.display='none';__plRenderMore()}}
+        function __plCard(p){var d=document.createElement('div');d.className='wf-card';d.innerHTML='<img src="'+p.img+'" alt="'+p.name+'" class="w-full h-24 object-cover rounded mb-2"><div class="text-sm font-medium">'+p.name+'</div><div class="text-xs text-gray-500">'+p.spec+'</div><div class="text-sm font-semibold text-red-600">'+p.price+'</div><div class="flex space-x-2 mt-2"><button class="flex-1 bg-green-600 text-white py-1 rounded text-xs">加入购物车</button><button class="flex-1 bg-gray-200 text-gray-700 py-1 rounded text-xs">查看详情</button></div>';
+            var im=d.querySelector('img');im.onerror=function(){var ph=document.createElement('div');ph.className='w-full h-24 bg-gray-200 rounded mb-2 flex items-center justify-center text-gray-500 text-xs';ph.textContent='图片加载失败';im.replaceWith(ph)};
+            d.querySelector('button:nth-child(1)').onclick=function(){addToCart()};d.querySelector('button:nth-child(2)').onclick=function(){viewProductDetail(p.name,p.price,p.img)};return d}
+        function __plRenderMore(){var start=__plPage*__plSize;var end=start+__plSize;var chunk=__plFiltered.slice(start,end);var box=document.getElementById('productWaterfall');chunk.forEach(function(p){box.appendChild(__plCard(p))});__plPage++;if(end>=__plFiltered.length){document.getElementById('plEnd').style.display='block'}}
+        var __msData=[],__msFiltered=[],__msPage=0,__msSize=8;
+        function __genServices(){var base=[{name:'拖拉机',spec:'土地耕整',price:'¥100/亩',img:'resources/machine-4.jpg'},{name:'收割机',spec:'水稻收割',price:'¥120/亩',img:'resources/machine-1.jpg'},{name:'播种机',spec:'精准播种',price:'¥90/亩',img:'resources/machine-2.jpg'},{name:'脱粒机',spec:'谷物脱粒',price:'¥80/亩',img:'resources/machine-3.jpg'},{name:'无人机',spec:'植保喷洒',price:'¥50/亩',img:'resources/smart-farm.jpg'}];var list=[];for(var i=0;i<25;i++){var b=base[i%base.length];list.push({name:b.name+' 服务'+(i+1),spec:b.spec,price:b.price,img:b.img})}return list}
+        function openMachineryShop(evt){if(evt&&evt.stopPropagation)evt.stopPropagation();document.querySelectorAll('.modal').forEach(function(m){m.classList.remove('show')});var m=document.getElementById('machineryShopModal');m.classList.add('show');__msData=__genServices();__msFiltered=__msData.slice();__msPage=0;document.getElementById('machineryWaterfall').innerHTML='';document.getElementById('msEnd').style.display='none';__msRenderMore();var mc=m.querySelector('.modal-content');mc.onscroll=function(){if(mc.scrollTop+mc.clientHeight>=mc.scrollHeight-10){__msRenderMore()}};document.getElementById('msSearch').oninput=function(){var q=this.value.trim();__msFiltered=__msData.filter(function(s){return s.name.includes(q)||s.spec.includes(q)});__msPage=0;document.getElementById('machineryWaterfall').innerHTML='';document.getElementById('msEnd').style.display='none';__msRenderMore()};document.getElementById('msReset').onclick=function(){document.getElementById('msSearch').value='';__msFiltered=__msData.slice();__msPage=0;document.getElementById('machineryWaterfall').innerHTML='';document.getElementById('msEnd').style.display='none';__msRenderMore()}}
+        function __msCard(s){var d=document.createElement('div');d.className='wf-card';d.innerHTML='<img src="'+s.img+'" alt="'+s.name+'" class="w-full h-24 object-cover rounded mb-2"><div class="text-sm font-medium">'+s.name+'</div><div class="text-xs text-gray-500">'+s.spec+'</div><div class="text-sm font-semibold text-red-600">'+s.price+'</div><div class="flex space-x-2 mt-2"><button class="flex-1 bg-green-600 text-white py-1 rounded text-xs">预约服务</button><button class="flex-1 bg-gray-200 text-gray-700 py-1 rounded text-xs">查看详情</button></div>';
+            var im=d.querySelector('img');im.onerror=function(){var ph=document.createElement('div');ph.className='w-full h-24 bg-gray-200 rounded mb-2 flex items-center justify-center text-gray-500 text-xs';ph.textContent='图片加载失败';im.replaceWith(ph)};
+            d.querySelector('button:nth-child(1)').onclick=function(){msBook()};d.querySelector('button:nth-child(2)').onclick=function(){viewServiceDetail(s.name,s.price,s.img)};return d}
+        function __msRenderMore(){var start=__msPage*__msSize;var end=start+__msSize;var chunk=__msFiltered.slice(start,end);var box=document.getElementById('machineryWaterfall');chunk.forEach(function(s){box.appendChild(__msCard(s))});__msPage++;if(end>=__msFiltered.length){document.getElementById('msEnd').style.display='block'}}
+        function viewServiceDetail(name,price,img){var m=document.getElementById('serviceDetailModal');m.querySelector('[data-s=name]').textContent=name;m.querySelector('[data-s=img]').src=img;m.querySelector('[data-s=img]').alt=name;m.querySelector('[data-s=spec]').textContent='服务类型：'+name+' · '+(price||'');m.querySelector('[data-s=price]').textContent=price||'';m.classList.add('show')}
+        function msBook(){closeModal('serviceDetailModal');document.getElementById('msBookSuccessModal').classList.add('show')}
+        function viewProductDetail(name,price,img){var m=document.getElementById('productDetailModal');m.querySelector('[data-f=img]').src=img;m.querySelector('[data-f=img]').alt=name;m.querySelector('[data-f=name]').textContent=name;m.querySelector('[data-f=price]').textContent=price;m.classList.add('show')}
+        function addToCart(){var b=document.getElementById('cartBadge');var v=Number(b.textContent)||0;b.textContent=String(v+1)}
+        function sendChat(){var input=document.getElementById('chatInput');var log=document.getElementById('chatLog');var t=input.value.trim();if(!t)return;var me=document.createElement('div');me.className='flex justify-end';me.innerHTML='<div class="bg-green-600 text-white px-3 py-2 rounded-lg text-sm mb-2">'+t+'</div>';log.appendChild(me);input.value='';log.scrollTop=log.scrollHeight}
+        function submitComplaint(){closeModal('complaintModal');document.getElementById('complaintSuccessModal').classList.add('show')}
+        function submitFeedback(){closeModal('feedbackModal');document.getElementById('feedbackSuccessModal').classList.add('show')}
+
+        function showNotifications() {
+            alert('通知消息：\n1. 您的农机订单已接单\n2. 补贴申请审核通过\n3. 新商品上架通知');
+        }
+
+        // 模态框控制
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('show');
+        }
+
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('show');
+            }
+        }
+
+        (function(){var imgs=document.querySelectorAll('img');imgs.forEach(function(img){img.onerror=function(){this.replaceWith(Object.assign(document.createElement('div'),{className:'w-full h-24 bg-gray-200 rounded flex items-center justify-center text-gray-500 text-xs',textContent:'图片加载失败'}))}})})()
+
+        var __adData=[],__adIndex=0,__adTimer=null;
+        function __adGen(){return [
+            {img:'resources/smart-farm.jpg',title:'力本惠农服务',sub:'服务三农，助农增收'},
+            {img:'resources/machine-1.jpg',title:'农机服务',sub:'收割机·拖拉机·无人机'},
+            {img:'resources/hn-huangtao.jpg',title:'炎陵黄桃',sub:'产地直发 新鲜采摘'},
+            {img:'resources/hn-anhua-black-tea.jpg',title:'安化黑茶',sub:'经典好茶 健康茶饮'},
+            {img:'resources/hn-choudoufu.jpg',title:'长沙臭豆腐',sub:'地道风味 香辣爽口'}
+        ]}
+        function initAd(){var track=document.getElementById('adTrack');var dotsBox=document.getElementById('adDots');if(!track||!dotsBox)return;var slides=document.querySelectorAll('#adTrack .ad-slide');if(!slides.length)return;dotsBox.innerHTML='';for(var i=0;i<slides.length;i++){var dot=document.createElement('div');dot.className='ad-dot'+(i===0?' active':'');(function(idx){dot.onclick=function(){adGo(idx)}})(i);dotsBox.appendChild(dot);var im=slides[i].querySelector('img');if(im){im.onerror=function(){var svg='<svg xmlns="http://www.w3.org/2000/svg" width="600" height="160"><rect width="100%" height="100%" fill="#10B981"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" font-size="26" fill="#ffffff">广告</text></svg>';this.src='data:image/svg+xml;utf8,'+encodeURIComponent(svg)}}}
+            __adIndex=0;setAdState(0);startDotInterval();bindAdGesture()}
+        function setAdState(i){try{var slides=document.querySelectorAll('#adTrack .ad-slide');if(!slides||!slides.length)return;for(var k=0;k<slides.length;k++){var s=slides[k];if(!s||!s.classList)continue;s.style.transform='';s.classList.remove('active','prev','next');if(k===i)s.classList.add('active');else if(k<i)s.classList.add('prev');else s.classList.add('next')}var dots=document.querySelectorAll('#adDots .ad-dot');if(dots&&dots.length){for(var dIdx=0;dIdx<dots.length;dIdx++){var d=dots[dIdx];if(d&&d.classList){if(dIdx===i)d.classList.add('active');else d.classList.remove('active')}}}}catch(e){}}
+        function adGo(i){var slides=document.querySelectorAll('#adTrack .ad-slide');if(!slides.length)return;__adIndex=((i%slides.length)+slides.length)%slides.length;pauseAd();setAdState(__adIndex);resumeAdAfter(8000)}
+        window.addEventListener('resize',function(){setAdState(__adIndex)})
+        function pauseAd(){var t=document.getElementById('adTrack');if(t)t.classList.add('ad-paused');stopDotInterval()}
+        function resumeAd(){var t=document.getElementById('adTrack');if(t)t.classList.remove('ad-paused');startDotInterval()}
+        function resumeAdAfter(ms){try{if(__adTimer)clearTimeout(__adTimer)}catch(e){};__adTimer=setTimeout(function(){resumeAd()},ms)}
+        var __dotTimer=null;
+        function startDotInterval(){try{if(__dotTimer)clearInterval(__dotTimer)}catch(e){};__dotTimer=setInterval(function(){try{var slides=document.querySelectorAll('#adTrack .ad-slide');if(!slides.length)return;__adIndex=(__adIndex+1)%slides.length;var dots=document.querySelectorAll('#adDots .ad-dot');if(dots&&dots.length){for(var i=0;i<dots.length;i++){var d=dots[i];if(d&&d.classList){if(i===__adIndex)d.classList.add('active');else d.classList.remove('active')}}}}catch(e){}},5000)}
+        function stopDotInterval(){try{if(__dotTimer)clearInterval(__dotTimer)}catch(e){}}
+        var __adDragging=false,__adStartX=0,__adDeltaX=0;
+        function bindAdGesture(){var box=document.getElementById('adCarousel');if(!box)return;box.addEventListener('dragstart',function(e){e.preventDefault()});box.addEventListener('touchstart',adStart,{passive:false});box.addEventListener('touchmove',adMove,{passive:false});box.addEventListener('touchend',adEnd);box.addEventListener('mousedown',adStart);box.addEventListener('mousemove',adMove);box.addEventListener('mouseup',adEnd);box.addEventListener('pointerdown',adPStart);box.addEventListener('pointermove',adPMove);box.addEventListener('pointerup',adPEnd);box.addEventListener('pointercancel',adPEnd);window.addEventListener('mouseup',adEnd);window.addEventListener('pointerup',adPEnd);window.addEventListener('mousemove',adMove);window.addEventListener('pointermove',adPMove)}
+        function getAdX(e){return e.touches?e.touches[0].clientX:e.clientX}
+        function adStart(e){__adDragging=true;pauseAd();document.getElementById('adTrack')&&document.getElementById('adTrack').classList.add('dragging');__adStartX=getAdX(e);__adDeltaX=0;e.preventDefault&&e.preventDefault()}
+        function adMove(e){if(!__adDragging)return;__adDeltaX=getAdX(e)-__adStartX;var w=document.getElementById('adCarousel')?document.getElementById('adCarousel').clientWidth:300;var dp=(__adDeltaX/w)*100;var slides=document.querySelectorAll('#adTrack .ad-slide');for(var k=0;k<slides.length;k++){var s=slides[k];if(!s)continue;var base=(k-__adIndex)*100;s.style.transform='translateX('+(base+dp)+'%)'}e.preventDefault&&e.preventDefault()}
+        function adEnd(e){if(!__adDragging)return;__adDragging=false;document.getElementById('adTrack')&&document.getElementById('adTrack').classList.remove('dragging');var w=document.getElementById('adCarousel')?document.getElementById('adCarousel').clientWidth:300;var thr=Math.max(20, w*0.05);if(__adDeltaX>thr){adGo(__adIndex-1)}else if(__adDeltaX<-thr){adGo(__adIndex+1)}else{setAdState(__adIndex)}__adDeltaX=0;resumeAdAfter(8000)}
+        function adPStart(e){if(e.button!==undefined&&e.button!==0)return;__adDragging=true;pauseAd();document.getElementById('adTrack')&&document.getElementById('adTrack').classList.add('dragging');__adStartX=e.clientX;__adDeltaX=0;e.preventDefault&&e.preventDefault();try{e.target.setPointerCapture&&e.target.setPointerCapture(e.pointerId)}catch(_){} }
+        function adPMove(e){if(!__adDragging)return;__adDeltaX=e.clientX-__adStartX;var w=document.getElementById('adCarousel')?document.getElementById('adCarousel').clientWidth:300;var dp=(__adDeltaX/w)*100;var slides=document.querySelectorAll('#adTrack .ad-slide');for(var k=0;k<slides.length;k++){var s=slides[k];if(!s)continue;var base=(k-__adIndex)*100;s.style.transform='translateX('+(base+dp)+'%)'}e.preventDefault&&e.preventDefault()}
+        function adPEnd(e){if(!__adDragging)return;__adDragging=false;document.getElementById('adTrack')&&document.getElementById('adTrack').classList.remove('dragging');var w=document.getElementById('adCarousel')?document.getElementById('adCarousel').clientWidth:300;var thr=Math.max(20, w*0.05);if(__adDeltaX>thr){adGo(__adIndex-1)}else if(__adDeltaX<-thr){adGo(__adIndex+1)}else{setAdState(__adIndex)}__adDeltaX=0;try{e.target.releasePointerCapture&&e.target.releasePointerCapture(e.pointerId)}catch(_){};resumeAdAfter(8000)}
+
+        // 页面加载动画
+        if (window.anime) {
+            anime({
+                targets: '.card-hover',
+                translateY: [20, 0],
+                opacity: [0, 1],
+                delay: anime.stagger(100),
+                duration: 600,
+                easing: 'easeOutQuart'
+            });
+        }
+        (function(){
+            var errs = window.__resErr||[];
+            if (!window.anime) errs.push('anime');
+            if (errs.length){
+                alert('资源加载失败：'+errs.join(', '));
+            }
+        })();
+
+        document.getElementById('chatSendBtn')&&document.getElementById('chatSendBtn').addEventListener('click',sendChat)
+        if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',initAd)}else{initAd()}
+        function logPointsUse(name,score){try{var arr=JSON.parse(localStorage.getItem('demoPointsUse')||'[]');arr.push({name:name,score:score,time:Date.now()});localStorage.setItem('demoPointsUse',JSON.stringify(arr))}catch(e){}}
+        function seedEarn(){try{var arr=JSON.parse(localStorage.getItem('demoPointsEarn')||'[]');if(arr.length===0){arr=[{desc:'下单送积分',score:120,time:Date.now()-86400000},{desc:'评价奖励',score:60,time:Date.now()-43200000},{desc:'签到奖励',score:30,time:Date.now()-21600000}];localStorage.setItem('demoPointsEarn',JSON.stringify(arr))}}catch(e){}}
+        function formatTime(t){var d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+        var __currentSub=null;
+        function closeSubPage(){__currentSub=null;document.querySelectorAll('.subpage').forEach(function(p){p.style.display='none'});if(location.hash)history.replaceState(null,'',location.pathname)}
+        function goBackSub(){if(location.hash){__currentSub=null;document.querySelectorAll('.subpage').forEach(function(p){p.style.display='none'});history.back()}else{closeSubPage()}}
+        function openSubPage(id){
+            if(__currentSub===id && location.hash==='#'+id){document.getElementById(id).style.display='block';return}
+            document.querySelectorAll('.subpage').forEach(function(p){p.style.display='none'});
+            document.getElementById(id).style.display='block';
+            __currentSub=id;
+            history.pushState({sub:id},'', '#'+id)
+        }
+        function openOrdersDetail(){var box=document.getElementById('ordersDetailListPage');box.innerHTML='';var list=[{id:'O202511-001',name:'复合肥 15-15-15',amount:'¥125.00',status:'已完成'},{id:'O202511-002',name:'氯氟氰菊酯',amount:'¥68.00',status:'待发货'},{id:'O202511-003',name:'杂交水稻种子',amount:'¥90.00',status:'已付款'}];list.forEach(function(o){var el=document.createElement('div');el.className='p-3 bg-gray-50 rounded flex justify-between';el.innerHTML='<span>'+o.id+' · '+o.name+'</span><span class="text-green-700">'+o.amount+' · '+o.status+'</span>';box.appendChild(el)});openSubPage('ordersDetailPage')}
+        function openSpendDetail(){var box=document.getElementById('spendDetailListPage');box.innerHTML='';var list=[{cat:'农资商品',amount:'¥2580',time:Date.now()-7200000},{cat:'运费',amount:'¥30',time:Date.now()-3600000}];list.forEach(function(s){var el=document.createElement('div');el.className='p-3 bg-gray-50 rounded flex justify-between';el.innerHTML='<span>'+s.cat+'</span><span class="text-green-700">'+s.amount+' · '+formatTime(s.time)+'</span>';box.appendChild(el)});openSubPage('spendDetailPage')}
+        function openPointsDetail(){seedEarn();var earn=JSON.parse(localStorage.getItem('demoPointsEarn')||'[]');var use=JSON.parse(localStorage.getItem('demoPointsUse')||'[]');var eBox=document.getElementById('pointsEarnListPage');var uBox=document.getElementById('pointsUseListPage');eBox.innerHTML='';uBox.innerHTML='';earn.forEach(function(r){var el=document.createElement('div');el.className='p-3 bg-gray-50 rounded flex justify-between';el.innerHTML='<span>'+r.desc+'</span><span class="text-green-700">+'+r.score+' · '+formatTime(r.time)+'</span>';eBox.appendChild(el)});use.forEach(function(r){var el=document.createElement('div');el.className='p-3 bg-gray-50 rounded flex justify-between';el.innerHTML='<span>'+r.name+'</span><span class="text-red-700">-'+r.score+' · '+formatTime(r.time)+'</span>';uBox.appendChild(el)});openSubPage('pointsDetailPage')}
+        window.addEventListener('popstate',function(ev){
+            if(ev.state&&ev.state.sub){
+                document.querySelectorAll('.subpage').forEach(function(p){p.style.display='none'});
+                __currentSub=ev.state.sub;
+                var el=document.getElementById(__currentSub);
+                if(el)el.style.display='block'
+            }else{
+                __currentSub=null;
+                document.querySelectorAll('.subpage').forEach(function(p){p.style.display='none'})
+            }
+        })
+        document.addEventListener('DOMContentLoaded',function(){if(location.hash){var id=location.hash.slice(1);var el=document.getElementById(id);if(el){el.style.display='block'}}})
+    </script>
+</body>
+</html>
